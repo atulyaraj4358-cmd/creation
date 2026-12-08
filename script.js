@@ -1,80 +1,103 @@
 const base = "https://atulyaraj4358-cmd.github.io/";
-// [name, icon, url, colour, screenshot file (optional, e.g. "focus.jpg")]
 const sites = [
-  ["My Drive", "☁️", "https://telegram-drive.atulyaraj4358.workers.dev/", "#2457d6", ""],
-  ["Focus Glass", "🎯", base + "Ftracker/", "#c3342f", ""],
-  ["Inkwell", "✒️", base + "Writer/", "#6b4226", ""],
-  ["Print", "🖨️", base + "Print/", "#2b2b33", ""],
-  ["Daily Path", "🧭", base + "Dailypath/", "#16845b", ""],
-  ["My Virtual", "🪐", base + "Myvirtaual/", "#6a34b8", ""],
-  ["Atulya’s Chat", "💬", base + "atulya-s_chat/", "#0e86a8", ""],
-  ["Vault", "🔐", base + "Vaultatulya/", "#c56a12", ""]
+  ["My Drive", "https://telegram-drive.atulyaraj4358.workers.dev/"],
+  ["Focus Glass", base + "Ftracker/"],
+  ["Inkwell", base + "Writer/"],
+  ["Print", base + "Print/"],
+  ["Daily Path", base + "Dailypath/"],
+  ["My Virtual", base + "Myvirtaual/"],
+  ["Atulya’s Chat", base + "atulya-s_chat/"],
+  ["Vault", base + "Vaultatulya/"]
 ];
 const $ = id => document.getElementById(id);
-const floats = [];
 
-sites.forEach(([name, icon, url, colour, shot], i) => {
-  const f = document.createElement("div");
-  f.className = "float";
-  f.textContent = icon;
-  const angle = i / sites.length * Math.PI * 2;
-  f.style.cssText = `background:${colour};left:calc(50% - 45px + ${Math.cos(angle) * 38}vw);top:calc(50% - 70px + ${Math.sin(angle) * 36}vh)`;
-  $("cloud").append(f);
-  floats.push([f, angle]);
-
-  const card = document.createElement("button");
-  card.className = "card";
-  card.style.background = colour;
-  card.innerHTML = (shot ? `<img src="${shot}" alt="">` : `<i>${icon}</i>`) + `<b>${name}</b><span>Open</span>`;
-  card.onclick = () => {
-    $("frame").src = url;
-    $("tab").href = url;
-    $("view").classList.add("open");
-    document.body.style.overflow = "hidden";
-  };
-  $("track").append(card);
+const phones = sites.map(([name]) => {
+  const p = document.createElement("div");
+  p.className = "phone";
+  p.innerHTML = `<div class="screen">${name}</div>`;
+  $("phones").append(p);
+  return p;
 });
 
-$("back").onclick = () => {
-  $("view").classList.remove("open");
-  document.body.style.overflow = "";
-  setTimeout(() => $("frame").src = "about:blank", 600);
-};
+// Load live previews only for nearby phones, so the page stays smooth
+function preview(i, on) {
+  const screen = phones[i].firstChild;
+  let f = screen.querySelector("iframe");
+  if (on && !f) {
+    f = document.createElement("iframe");
+    f.sandbox = "allow-scripts allow-same-origin";
+    f.tabIndex = -1;
+    f.title = sites[i][0] + " preview";
+    f.src = sites[i][1];
+    screen.append(f);
+  }
+  if (!on && f) f.remove();
+  else if (f) f.style.transform = `scale(${screen.clientWidth / 390})`;
+}
 
-$("tag").innerHTML = [...$("tag").textContent].map((c, i) => `<span style="--i:${i}">${c}</span>`).join("");
+let current = -1, smooth = 0, px = 0;
+addEventListener("pointermove", e => px = e.clientX / innerWidth - .5);
 
-const watch = new IntersectionObserver(list =>
-  list.forEach(e => e.target.classList.toggle("in", e.isIntersecting)), { rootMargin: "0px 0px -15% 0px" });
-document.querySelectorAll("#strips h2").forEach(h => watch.observe(h));
-
-const progress = el => Math.min(1, Math.max(0, -el.getBoundingClientRect().top / (el.offsetHeight - innerHeight)));
+// Soft moving light, drawn on the GPU
+const canvas = $("bg"), gl = canvas.getContext("webgl");
+let clock;
+if (gl) {
+  const program = gl.createProgram();
+  [[gl.VERTEX_SHADER, "attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}"],
+   [gl.FRAGMENT_SHADER, `precision mediump float;uniform float t;
+    void main(){vec2 u=gl_FragCoord.xy/250.;
+    for(float i=1.;i<5.;i++)u+=.5/i*sin(i*u.yx+t*.25+i);
+    float a=pow(.5+.5*sin(u.x+u.y),3.);float b=pow(.5+.5*cos(u.x-u.y),4.);
+    gl_FragColor=vec4(vec3(.02,.027,.047)+a*vec3(.03,.1,.22)+b*vec3(.13,.04,.17),1);}`]
+  ].forEach(([type, code]) => {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, code);
+    gl.compileShader(s);
+    gl.attachShader(program, s);
+  });
+  gl.linkProgram(program);
+  gl.useProgram(program);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  clock = gl.getUniformLocation(program, "t");
+}
 
 function frame(time) {
-  const h = progress($("hero"));
-  floats.forEach(([f, a], i) => {
-    const bob = Math.sin(time / 600 + i) * 14;
-    f.style.transform = `translate(${Math.cos(a) * h * 60}vw, ${Math.sin(a) * h * 60 + bob / 8}vh) rotate(${i * 40 + h * 360 + bob}deg) scale(${1 + h})`;
+  if (gl) {
+    if (canvas.width !== innerWidth) { canvas.width = innerWidth; canvas.height = innerHeight; gl.viewport(0, 0, innerWidth, innerHeight); }
+    gl.uniform1f(clock, time / 1000);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  const box = $("show").getBoundingClientRect();
+  const target = Math.min(1, Math.max(0, -box.top / (box.height - innerHeight))) * (sites.length - 1);
+  smooth += (target - smooth) * .08;
+  phones.forEach((p, i) => {
+    const d = i - smooth, a = Math.min(Math.abs(d), 3);
+    p.style.transform = `translateX(${d * 62}%) translateZ(${-a * 260}px) rotateY(${Math.max(-1, Math.min(1, d)) * -38 + px * 14}deg)`;
+    p.style.opacity = Math.max(0, 1 - a * .35);
+    p.style.zIndex = 100 - Math.round(a * 10);
   });
-
-  const move = progress($("show")) * Math.max(0, $("track").scrollWidth - innerWidth);
-  $("track").style.transform = `translateX(${-move}px)`;
-  let nearest = 9, colour;
-  [...$("track").children].forEach((c, i) => {
-    const d = (c.offsetLeft - move + c.offsetWidth / 2 - innerWidth / 2) / innerWidth;
-    c.style.transform = `rotateY(${d * -35}deg) rotate(${d * 12}deg) scale(${1 - Math.min(.25, Math.abs(d) * .25)})`;
-    if (Math.abs(d) < nearest) { nearest = Math.abs(d); colour = sites[i][3]; }
-  });
-  $("show").firstElementChild.style.background = colour + "33";
+  const now = Math.round(smooth);
+  const visible = box.top < innerHeight && box.bottom > 0 && !$("view").classList.contains("open");
+  if (now !== current) {
+    current = now;
+    $("name").textContent = sites[now][0];
+    $("name").classList.remove("swap");
+    void $("name").offsetWidth;
+    $("name").classList.add("swap");
+  }
+  phones.forEach((_, i) => preview(i, visible && Math.abs(i - now) <= 1));
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
-let n = 0;
-const load = setInterval(() => {
-  n += 4;
-  $("percent").textContent = n + "%";
-  if (n >= 100) {
-    clearInterval(load);
-    $("loader").classList.add("done");
-  }
-}, 50);
+$("open").onclick = () => {
+  $("frame").src = $("tab").href = sites[current][1];
+  $("view").classList.add("open");
+};
+$("back").onclick = () => {
+  $("view").classList.remove("open");
+  $("frame").src = "about:blank";
+};
