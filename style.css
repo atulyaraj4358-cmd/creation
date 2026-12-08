@@ -1,0 +1,43 @@
+:root{color-scheme:dark;--ink:#f4f2ff;--glass:rgba(255,255,255,.09);--line:rgba(255,255,255,.18)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:#100b2b;color:var(--ink);font-family:system-ui,sans-serif;line-height:1.5;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.orb{position:fixed;width:70vmax;height:70vmax;border-radius:50%;z-index:-1;pointer-events:none;translate:var(--x,0) var(--y,0);transition:translate 1s;animation:float 14s ease-in-out infinite alternate;background:radial-gradient(circle,var(--c),transparent 65%)}
+.a{--c:#7b3ff2;top:-25vmax;left:-25vmax}
+.b{--c:#0fb5c9;bottom:-30vmax;right:-30vmax;animation-delay:-5s}
+.c{--c:#e8407a88;top:30%;left:20%;animation-delay:-9s}
+@keyframes float{to{transform:translate(18vw,12vh) scale(1.3)}}
+header{min-height:92vh;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:20px}
+h1{font-size:clamp(3rem,15vw,7rem);line-height:1;perspective:600px}
+h1 span{display:inline-block;white-space:pre;animation:letter .9s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(1.4s + var(--i)*.08s)}
+@keyframes letter{from{opacity:0;transform:translateY(60px) rotateX(-100deg) scale(.4)}}
+.pill{margin-top:12px;padding:14px 26px;border-radius:99px;background:var(--ink);color:#100b2b;font-weight:700;animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #fff8}100%{box-shadow:0 0 0 20px #fff0}}
+main,footer{max-width:760px;margin:auto;padding:30px 18px}
+#search{width:100%;padding:16px 20px;border-radius:99px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font:inherit}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;margin-top:24px;perspective:900px}
+.reveal{opacity:0;transform:translateY(90px) rotateX(35deg) scale(.8);transition:opacity .7s,transform .8s cubic-bezier(.2,1.4,.4,1)}
+.reveal.show{opacity:1;transform:none}
+.card{font:inherit;color:inherit;background:var(--glass);border:1px solid var(--line);border-radius:28px;padding:26px 12px;display:grid;justify-items:center;gap:14px;cursor:pointer}
+.card[hidden]{display:none}
+.card.show:active{transform:scale(.9)}
+.card.show:hover{transform:translateY(-8px) scale(1.03)}
+.icon{width:76px;height:76px;border-radius:24px;display:grid;place-items:center;font-size:2.2rem;background:linear-gradient(135deg,hsl(var(--h) 90% 65%),hsl(calc(var(--h) + 60) 85% 45%));animation:bob 3s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-8px) rotate(6deg)}}
+footer{text-align:center;padding-bottom:140px;min-height:50vh}
+.dock{position:fixed;left:50%;translate:-50%;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:6px;padding:8px;border-radius:99px;background:#1d1645dd;border:1px solid var(--line)}
+.dock a{padding:10px 16px;border-radius:99px}
+.dock a:active{background:var(--glass)}
+#progress{position:fixed;top:0;left:0;height:4px;width:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#7b3ff2,#0fb5c9,#e8407a);z-index:2}
+#view{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;background:#100b2b;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);clip-path:circle(0 at var(--px,50%) var(--py,50%));visibility:hidden;transition:clip-path .7s ease,visibility 0s .7s}
+#view.open{clip-path:circle(150% at var(--px) var(--py));visibility:visible;transition:clip-path .7s ease}
+.bar{display:flex;gap:10px;align-items:center;padding:10px}
+.bar button,.bar a{font:inherit;color:inherit;background:var(--glass);border:0;border-radius:99px;padding:8px 16px;cursor:pointer}
+#name{flex:1;text-align:center;font-weight:700}
+iframe{flex:1;width:100%;border:0;background:#fff}
+#boot{position:fixed;inset:0;z-index:4;background:#100b2b;display:grid;place-content:center;justify-items:center;gap:18px;animation:bye .6s 1.3s forwards}
+.ring{width:70px;height:70px;border-radius:50%;border:6px solid var(--line);border-top-color:#0fb5c9;animation:spin .7s linear infinite}
+@keyframes spin{to{rotate:360deg}}
+@keyframes bye{to{opacity:0;transform:scale(1.6);visibility:hidden}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}}

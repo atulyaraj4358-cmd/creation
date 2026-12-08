@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Atulya OS</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="boot"><div class="ring"></div><p>Atulya OS</p></div>
+<div id="progress"></div>
+<div class="orb a"></div><div class="orb b"></div><div class="orb c"></div>
+
+<header id="home">
+  <p id="clock"></p>
+  <h1 id="title">Atulya OS</h1>
+  <p>All my websites, in one place.</p>
+  <a class="pill" href="#apps">Explore my work</a>
+</header>
+
+<main id="apps">
+  <input id="search" type="search" placeholder="Search websites" aria-label="Search websites">
+  <div id="grid"></div>
+  <p id="empty" hidden>No website matches. Try another name.</p>
+</main>
+
+<footer id="about" class="reveal">
+  <h2>About me</h2>
+  <p>I’m Atulya, and I build websites that I’d want to use myself.</p>
+</footer>
+
+<nav class="dock">
+  <a href="#home">Home</a>
+  <a href="#about">About</a>
+  <a href="https://www.instagram.com/the_atulya_04/" target="_blank" rel="noopener">Instagram</a>
+</nav>
+
+<section id="view" aria-hidden="true">
+  <div class="bar">
+    <button id="back">Close</button>
+    <span id="name"></span>
+    <a id="tab" target="_blank" rel="noopener">New tab</a>
+  </div>
+  <iframe id="frame" title="Website preview" allow="camera; microphone; autoplay; fullscreen; clipboard-write"></iframe>
+</section>
+<script src="script.js"></script>
+</body>
+</html>
