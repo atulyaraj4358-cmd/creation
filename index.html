@@ -12,7 +12,8 @@
 </head>
 <body>
 
-<nav class="top"><b>Atulya</b><a href="#show">Work</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+<div id="spot"></div>
+<nav class="top"><b>Atulya</b><a href="#show" data-t="work">Work</a><a href="#about" data-t="about">About</a><a href="#contact" data-t="contact">Contact</a><button id="cmdBtn" aria-label="Search">⌕</button><button id="lang" aria-label="Language">हिं</button></nav>
 
 <section id="intro">
   <div class="stage">
@@ -20,16 +21,16 @@
       <svg viewBox="0 0 64 64" width="56" height="56" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"><path d="M32 5 56 19v26L32 59 8 45V19Z"/><path d="M21 42 32 19l11 23M26 34h12"/></svg>
       <b>Atulya OS</b>
     </div></div>
-    <p class="hint">Scroll to power on</p>
+    <p class="hint"><span data-t="power">Scroll to power on</span></p>
   </div>
 </section>
 
 <header>
-  <span class="pill"><i></i>Open to opportunities</span>
+  <span class="pill"><i></i><em data-t="open">Open to opportunities</em></span>
   <h1><span>Ideas,</span><span>shipped.</span></h1>
-  <p>Eight web projects designed and built by Atulya.</p>
-  <a class="cta" href="#show">View the work</a>
-  <ul class="stats"><li><b>8</b>Projects</li><li><b>0</b>Libraries here</li><li><b>3</b>Files</li></ul>
+  <p><span data-t="sub">Eight web projects designed and built by Atulya.</span></p>
+  <a class="cta" href="#show" data-t="view">View the work</a>
+  <ul class="stats"><li><b data-n="8">0</b>Projects</li><li><b data-n="0">0</b>Libraries here</li><li><b data-n="3">0</b>Files</li></ul>
 </header>
 
 <section id="show">
@@ -38,7 +39,7 @@
     <h2 id="name"></h2>
     <div id="phones"></div>
     <div id="line"><i></i></div>
-    <button id="open">Open website</button>
+    <button id="open" data-t="openSite">Open website</button>
   </div>
 </section>
 
@@ -52,9 +53,11 @@
 </section>
 
 <footer id="contact">
-  <h2>Let’s connect.</h2>
+  <h2 data-t="connect">Let’s connect.</h2>
+  <a class="mail" href="mailto:atulyaraj4343@gmail.com">atulyaraj4343@gmail.com</a>
   <div id="index"></div>
   <a href="https://www.instagram.com/the_atulya_04/" target="_blank" rel="noopener">Instagram</a>
+  <small id="speed"></small>
 </footer>
 
 <section id="power">
@@ -83,6 +86,11 @@
     <div id="cable"></div>
   </div>
 </section>
+
+<div id="sheet"><h3 id="sName"></h3><p id="sDesc"></p><ul id="sTags"></ul><div><button id="sOpen">Open website</button><button id="sClose">Close</button></div></div>
+
+<div id="cmd"><div class="box"><input id="cmdIn" placeholder="Type a project name…" autocomplete="off"><ul id="cmdList"></ul></div></div>
+<div id="toast"></div>
 
 <div id="view">
   <div class="bar">

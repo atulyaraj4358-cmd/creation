@@ -202,3 +202,110 @@ addEventListener("scroll", () => {
   if (now && !wasPlugged) navigator.vibrate?.(35);
   wasPlugged = now;
 }, { passive: true });
+
+// ---- details, search, language, confetti, counters, spotlight ----
+const info = [
+  ["A private drive with login, uploads and downloads in parts.", ["Cloudflare Workers", "Auth"]],
+  ["A camera-based focus tracker with XP and streaks.", ["JavaScript", "Camera"]],
+  ["A quiet writing space protected by a PIN.", ["JavaScript", "GitHub Pages"]],
+  ["A live project by Atulya.", ["Web"]],
+  ["A live project by Atulya.", ["Web"]],
+  ["A live project by Atulya.", ["Web"]],
+  ["Atulya’s chat project.", ["Web"]],
+  ["Atulya’s vault project.", ["Web"]]
+];
+function openSite(i) {
+  $("frame").src = $("tab").href = sites[i][1];
+  $("view").classList.add("open");
+}
+phones.forEach((p, i) => p.addEventListener("click", () => {
+  $("sName").textContent = sites[i][0];
+  $("sDesc").textContent = info[i][0];
+  $("sTags").innerHTML = info[i][1].map(t => `<li>${t}</li>`).join("");
+  $("sOpen").onclick = () => { $("sheet").classList.remove("up"); openSite(i); };
+  $("sheet").classList.add("up");
+}));
+$("sClose").onclick = () => $("sheet").classList.remove("up");
+
+// command menu: Ctrl/Cmd+K, "/" or the search button
+const actions = sites.map(([n], i) => [n, () => openSite(i)])
+  .concat([["Email Atulya", () => location.href = "mailto:atulyaraj4343@gmail.com"],
+           ["Instagram", () => open("https://www.instagram.com/the_atulya_04/", "_blank")]]);
+function fillCmd() {
+  const q = $("cmdIn").value.toLowerCase();
+  $("cmdList").innerHTML = "";
+  actions.filter(a => a[0].toLowerCase().includes(q)).forEach((a, k) => {
+    const li = document.createElement("li");
+    li.textContent = a[0];
+    li.className = k ? "" : "on";
+    li.onclick = () => { closeCmd(); a[1](); };
+    $("cmdList").append(li);
+  });
+}
+const closeCmd = () => $("cmd").classList.remove("on");
+function openCmd() { $("cmd").classList.add("on"); $("cmdIn").value = ""; fillCmd(); $("cmdIn").focus(); }
+$("cmdBtn").onclick = openCmd;
+$("cmdIn").oninput = fillCmd;
+$("cmd").onclick = e => { if (e.target === $("cmd")) closeCmd(); };
+addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openCmd(); }
+  else if (e.key === "/" && document.activeElement.tagName !== "INPUT") { e.preventDefault(); openCmd(); }
+  else if (e.key === "Escape") { closeCmd(); $("sheet").classList.remove("up"); }
+  else if (e.key === "Enter" && $("cmd").classList.contains("on")) document.querySelector("#cmdList .on")?.click();
+});
+
+// English / Hindi
+const words = {
+  work: ["Work", "काम"], about: ["About", "परिचय"], contact: ["Contact", "संपर्क"],
+  open: ["Open to opportunities", "नए अवसरों के लिए उपलब्ध"],
+  sub: ["Eight web projects designed and built by Atulya.", "आतुल्य के बनाए आठ वेब प्रोजेक्ट।"],
+  view: ["View the work", "काम देखें"], power: ["Scroll to power on", "चालू करने के लिए स्क्रॉल करें"],
+  openSite: ["Open website", "वेबसाइट खोलें"], connect: ["Let’s connect.", "आइए जुड़ें।"]
+};
+let hindi = false;
+$("lang").onclick = () => {
+  hindi = !hindi;
+  document.querySelectorAll("[data-t]").forEach(el => el.textContent = words[el.dataset.t][+hindi]);
+  $("lang").textContent = hindi ? "EN" : "हिं";
+  document.documentElement.lang = hindi ? "hi" : "en";
+};
+
+// confetti and a message when the battery reaches 100%
+let celebrated = false;
+addEventListener("scroll", () => {
+  if (celebrated || $("level").textContent !== "100%") return;
+  celebrated = true;
+  $("toast").textContent = "Battery full ⚡ Thanks for scrolling!";
+  $("toast").classList.add("on");
+  setTimeout(() => $("toast").classList.remove("on"), 3500);
+  for (let k = 0; k < 40; k++) {
+    const c = document.createElement("i");
+    c.className = "confetti";
+    c.style.cssText = `left:${50 + (Math.random() - .5) * 20}%;background:hsl(${Math.random() * 360} 90% 60%)`;
+    document.body.append(c);
+    c.animate([{ transform: "translate(0,0) rotate(0)", opacity: 1 },
+      { transform: `translate(${(Math.random() - .5) * 90}vw,${60 + Math.random() * 40}vh) rotate(${Math.random() * 900}deg)`, opacity: 0 }],
+      { duration: 1800 + Math.random() * 900, easing: "cubic-bezier(.2,.7,.4,1)" }).onfinish = () => c.remove();
+  }
+}, { passive: true });
+
+// numbers count up when they come into view
+const count = new IntersectionObserver(l => l.forEach(e => {
+  if (!e.isIntersecting) return;
+  count.unobserve(e.target);
+  const end = +e.target.dataset.n;
+  let v = 0;
+  const step = setInterval(() => { e.target.textContent = v; if (v++ >= end) clearInterval(step); }, 160);
+}));
+document.querySelectorAll("[data-n]").forEach(n => count.observe(n));
+
+// soft spotlight that follows a mouse (not on touch screens)
+if (matchMedia("(pointer:fine)").matches) {
+  addEventListener("pointermove", e => $("spot").style.transform = `translate(${e.clientX - 300}px,${e.clientY - 300}px)`, { passive: true });
+} else $("spot").remove();
+
+// real load time, measured in this browser
+addEventListener("load", () => setTimeout(() => {
+  const n = performance.getEntriesByType("navigation")[0];
+  if (n) $("speed").textContent = `⚡ Loaded in ${Math.round(n.loadEventEnd)} ms`;
+}, 0));
