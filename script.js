@@ -50,7 +50,7 @@ function showPreview() {
     booted.add(i);
     const boot = document.createElement("div");
     boot.className = "boot";
-    boot.innerHTML = "<b>A</b><i></i>";
+    boot.innerHTML = '<svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"><path d="M32 5 56 19v26L32 59 8 45V19Z"/><path d="M21 42 32 19l11 23M26 34h12"/></svg><b>Atulya OS</b><i></i>';
     boot.onanimationend = e => { if (e.target === boot) boot.remove(); };
     screen.append(boot);
   }
@@ -107,3 +107,18 @@ $("back").onclick = () => {
   $("frame").src = "about:blank";
   request();
 };
+
+// Charging section: cable rises, phone charges, then wakes up
+function charge() {
+  const box = $("power").getBoundingClientRect();
+  const p = Math.min(1, Math.max(0, -box.top / (box.height - innerHeight)));
+  const rise = Math.min(1, p / .35);
+  $("cable").style.transform = `translateY(${(1 - rise) * 60}vh)`;
+  const level = Math.round(20 + Math.min(1, Math.max(0, (p - .35) / .4)) * 80);
+  $("level").textContent = level + "%";
+  document.querySelector(".cell i").style.width = level + "%";
+  $("display").dataset.state = rise < 1 ? "off" : p < .82 ? "charge" : "home";
+  $("now").textContent = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: false });
+}
+addEventListener("scroll", charge, { passive: true });
+charge();
