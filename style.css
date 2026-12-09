@@ -140,3 +140,23 @@ footer h2{font-weight:500}
 .dock .app i{width:17cqw;height:17cqw;border-radius:4.5cqw;font-size:8cqw}
 .dock .app:not([data-go]) i{background:#15171d}
 .home::after{content:"";width:34cqw;height:1.4cqw;border-radius:9px;background:#fff;position:absolute;bottom:2.5cqw}
+/* stacked depth clock: hours over minutes, person in front */
+.wall time{top:11cqw;display:flex;flex-direction:column;align-items:center;font-size:40cqw;line-height:.84;letter-spacing:-.04em;color:#ffffffe6}
+/* dim phones that are not in the centre; they keep running */
+.phone::after{display:block!important;left:auto;right:auto;top:0;bottom:0;width:100%;background:#000;border-radius:inherit;opacity:var(--dim,0);pointer-events:none;z-index:5}
+/* finish: progress line and fine grain */
+#progress{position:fixed;top:0;left:0;width:100%;height:3px;z-index:6;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#4f8cff,#a56bff,#ff6b9a)}
+body::after{content:"";position:fixed;inset:0;z-index:5;pointer-events:none;opacity:.07;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* hero: reveal, status pill, proof points */
+h1 span{display:block;overflow:hidden;padding-bottom:.06em}
+.pill{display:flex;align-items:center;gap:10px;padding:8px 16px;border:1px solid #ffffff1f;border-radius:99px;background:#ffffff0d;font-size:.85rem;color:#c8d0de;animation:rise 1.2s both}
+.pill i{width:8px;height:8px;border-radius:50%;background:#32d74b;box-shadow:0 0 0 0 #32d74b99;animation:ping 2s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 10px #32d74b00}}
+.cta{background:#eef2f8;color:#07080a;border-radius:99px;padding:14px 30px;font-weight:500;text-decoration:none;transition:transform .3s,box-shadow .3s;box-shadow:0 0 0 #7aa7ff00}
+.cta:hover{transform:translateY(-3px);box-shadow:0 14px 40px #7aa7ff55}
+.stats{display:flex;gap:clamp(18px,6vw,48px);list-style:none;margin-top:18px;font-size:.8rem;color:#7f8a9e}
+.stats b{display:block;font-size:1.9rem;font-weight:500;color:#fff}
+/* phones: a gentle tilt, and a coloured screen if a site refuses to be embedded */
+.phone{rotate:y var(--tilt,0)}
+.screen{background:linear-gradient(160deg,hsl(var(--h) 55% 18%),#07080a);color:#fff;font-weight:500;letter-spacing:.04em}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}

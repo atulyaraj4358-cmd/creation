@@ -14,7 +14,7 @@ const $ = id => document.getElementById(id);
 const phones = sites.map(([name]) => {
   const p = document.createElement("div");
   p.className = "phone";
-  p.innerHTML = `<div class="screen">${name}</div>`;
+  p.innerHTML = `<div class="screen" style="--h:${sites.findIndex(x => x[0] === name) * 45 + 210}">${name}</div>`;
   $("phones").append(p);
   return p;
 });
@@ -66,16 +66,13 @@ function draw() {
     // 115% spacing keeps a gap, so phones never overlap
     p.style.transform = `translateX(${d * 115}%) scale(${1 - a * .18})`;
     p.style.opacity = 1 - a * .55;
+    p.style.setProperty("--dim", Math.min(.62, Math.abs(d) * .62));
     p.style.visibility = Math.abs(d) > 2 ? "hidden" : "visible";
   });
   const now = Math.round(pos);
   if (now !== current) {
     current = now;
   }
-  // switch off every phone that has left the screen
-  phones.forEach(p => {
-    if (!onScreen(p)) p.querySelector("iframe")?.remove();
-  });
   $("name").textContent = sites[now][0];
   $("count").textContent = `${String(now + 1).padStart(2, "0")} / ${String(sites.length).padStart(2, "0")}`;
   $("line").firstChild.style.transform = `scaleX(${(pos + 1) / sites.length})`;
@@ -94,12 +91,18 @@ const request = () => {
   if (!waiting) { waiting = true; requestAnimationFrame(draw); }
 };
 addEventListener("scroll", request, { passive: true });
-addEventListener("resize", () => { clearPreview(); request(); });
+addEventListener("resize", () => {
+  document.querySelectorAll(".screen iframe").forEach(f => {
+    const scale = f.parentNode.clientWidth / 390;
+    f.style.height = f.parentNode.clientHeight / scale + "px";
+    f.style.transform = `scale(${scale})`;
+  });
+  request();
+});
 draw();
 
 $("open").onclick = () => {
   $("frame").src = $("tab").href = sites[current][1];
-  clearPreview();
   $("view").classList.add("open");
 };
 $("back").onclick = () => {
@@ -126,12 +129,32 @@ function charge() {
   document.querySelector(".cell i").style.width = level + "%";
   if (p < .6) screenNow = "lock";
   $("display").dataset.state = rise < 1 ? "off" : p < .82 ? "charge" : screenNow;
-  $("now").textContent = $("small").textContent = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: false });
+  const t = new Date();
+  const hh = String(t.getHours()).padStart(2, "0"), mm = String(t.getMinutes()).padStart(2, "0");
+  $("small").textContent = hh + ":" + mm;
+  $("now").innerHTML = `<span>${hh}</span><span>${mm}</span>`;
 }
 addEventListener("scroll", charge, { passive: true });
 charge();
 document.querySelectorAll("[data-site]").forEach(b => b.onclick = () => {
-  clearPreview();
   $("frame").src = $("tab").href = sites[b.dataset.site][1];
   $("view").classList.add("open");
+});
+
+// thin progress line across the top of the page
+const bar = document.createElement("div");
+bar.id = "progress";
+document.body.append(bar);
+addEventListener("scroll", () => {
+  bar.style.transform = `scaleX(${scrollY / (document.documentElement.scrollHeight - innerHeight)})`;
+}, { passive: true });
+
+// phones follow the finger or mouse a little, like holding them
+let tilt = 0;
+addEventListener("pointermove", e => {
+  tilt = e.clientX / innerWidth - .5;
+  $("phones").style.setProperty("--tilt", tilt * 8 + "deg");
+}, { passive: true });
+document.querySelectorAll("button, .cta").forEach(b => {
+  b.addEventListener("pointerdown", () => b.animate([{ scale: 1 }, { scale: .94 }, { scale: 1 }], { duration: 260, easing: "ease-out" }));
 });
