@@ -37,10 +37,17 @@
   <div class="stage">
     <div id="device">
       <div id="display">
+        <figure class="wall"><time id="now"></time><img src="wall.png" alt="Atulya holding a barbell"></figure>
+        <p class="status"><time id="small"></time><span class="bars"></span><span class="batt"></span></p>
         <div class="off">Scroll to charge</div>
         <div class="charge"><div class="cell"><i></i></div><strong id="level">20%</strong><span>Atulya OS</span></div>
-        <div class="lock"><time id="now"></time><p>Charged</p><button data-go="home">Tap to unlock</button></div>
-        <div class="home"><button class="app" data-go="profile"><i>@</i>Instagram</button></div>
+        <div class="lock"><button data-go="home">Tap to unlock</button></div>
+        <div class="home"><nav class="dock">
+          <button class="app" data-go="profile" aria-label="Instagram"><i>@</i></button>
+          <button class="app" data-site="1" aria-label="Focus Glass"><i>🎯</i></button>
+          <button class="app" data-site="2" aria-label="Inkwell"><i>✒️</i></button>
+          <button class="app" data-site="6" aria-label="Atulya’s Chat"><i>💬</i></button>
+        </nav></div>
         <div class="profile">
           <b class="avatar">A</b><h3>Atulya</h3><small>@the_atulya_04</small>
           <p>I design and build websites.</p>

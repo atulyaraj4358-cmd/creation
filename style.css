@@ -121,3 +121,22 @@ footer h2{font-weight:500}
 #device.plugged::after{opacity:0}
 #device.plugged{animation:jolt .35s ease}
 @keyframes jolt{40%{margin-top:-7px}}
+/* all-white wire */
+#cable{background:linear-gradient(90deg,#e3e5e9,#fff 45%,#e3e5e9) center 90px/15px 26px no-repeat,linear-gradient(90deg,#e6e8ec,#fff 45%,#e6e8ec) center 114px/10px 100% no-repeat}
+/* depth wallpaper: grey, then time, then the person in front */
+#display{container-type:inline-size}
+.wall{position:absolute;inset:0;background:linear-gradient(#8f9094,#a3a3a3 40%,#8c8c8e);opacity:0;transition:.6s}
+.wall time{position:absolute;top:21cqw;width:100%;font-size:35cqw;font-weight:700;line-height:1;letter-spacing:-.05em;color:#fffc}
+.wall img{position:absolute;bottom:3cqw;left:-3cqw;width:106cqw}
+#display[data-state="lock"] .wall,#display[data-state="home"] .wall{opacity:1}
+#display .lock,#display .home{background:none;justify-content:flex-end;padding-bottom:8cqw}
+.status{position:absolute;z-index:3;top:3.4cqw;left:8cqw;right:7cqw;display:flex;align-items:center;gap:1.5cqw;font-size:4.5cqw;font-weight:700;color:#fff}
+.status time{margin-right:auto}
+.bars{width:5cqw;height:3.4cqw;background:#fff;clip-path:polygon(0 70%,20% 70%,20% 100%,27% 100%,27% 45%,47% 45%,47% 100%,54% 100%,54% 22%,74% 22%,74% 100%,80% 100%,80% 0,100% 0,100% 100%,0 100%)}
+.batt{width:7cqw;height:3.4cqw;border-radius:1cqw;background:#fff}
+#display[data-state="off"] .status{display:none}
+.lock button{background:#000a}
+.dock{display:flex;gap:3.5cqw;padding:3.5cqw;border-radius:9cqw;background:#ffffff4d;border:1px solid #fff6}
+.dock .app i{width:17cqw;height:17cqw;border-radius:4.5cqw;font-size:8cqw}
+.dock .app:not([data-go]) i{background:#15171d}
+.home::after{content:"";width:34cqw;height:1.4cqw;border-radius:9px;background:#fff;position:absolute;bottom:2.5cqw}

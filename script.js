@@ -126,7 +126,12 @@ function charge() {
   document.querySelector(".cell i").style.width = level + "%";
   if (p < .6) screenNow = "lock";
   $("display").dataset.state = rise < 1 ? "off" : p < .82 ? "charge" : screenNow;
-  $("now").textContent = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: false });
+  $("now").textContent = $("small").textContent = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: false });
 }
 addEventListener("scroll", charge, { passive: true });
 charge();
+document.querySelectorAll("[data-site]").forEach(b => b.onclick = () => {
+  clearPreview();
+  $("frame").src = $("tab").href = sites[b.dataset.site][1];
+  $("view").classList.add("open");
+});
