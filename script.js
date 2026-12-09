@@ -11,6 +11,13 @@ const sites = [
 ];
 const $ = id => document.getElementById(id);
 
+// Edit these lines to change the About section
+const about = {
+  title: "Hi, I’m Atulya.",
+  text: "I build websites from scratch and ship them live. Eight projects so far, from a file drive to a focus tracker.",
+  skills: ["HTML", "CSS", "JavaScript", "Cloudflare Workers", "GitHub Pages"]
+};
+
 const phones = sites.map(([name]) => {
   const p = document.createElement("div");
   p.className = "phone";
@@ -33,8 +40,11 @@ function onScreen(p) {
   return seen > r.width * .25 && r.bottom > 0 && r.top < innerHeight;
 }
 const booted = new Set();
+// slow connection or little memory: keep only the centre phone live
+const lowPower = navigator.connection?.saveData || navigator.deviceMemory <= 2;
 function showPreview() {
-  const i = [current, current + 1, current - 1].find(n => phones[n] && onScreen(phones[n]) && !phones[n].querySelector("iframe"));
+  const near = lowPower ? [current] : [current, current + 1, current - 1];
+  const i = near.find(n => phones[n] && onScreen(phones[n]) && !phones[n].querySelector("iframe"));
   if (i === undefined) return;
   const screen = phones[i].firstChild;
   const f = document.createElement("iframe");
@@ -158,3 +168,37 @@ addEventListener("pointermove", e => {
 document.querySelectorAll("button, .cta").forEach(b => {
   b.addEventListener("pointerdown", () => b.animate([{ scale: 1 }, { scale: .94 }, { scale: 1 }], { duration: 260, easing: "ease-out" }));
 });
+
+// intro: the camera zooms into a phone, whose screen becomes the page
+function zoom() {
+  const box = $("intro").getBoundingClientRect();
+  const p = Math.min(1, Math.max(0, -box.top / (box.height - innerHeight)));
+  const z = $("zoom"), full = Math.max(innerWidth / 180, innerHeight / 390) * 1.08;
+  z.style.transform = `scale(${1 + (full - 1) * p * p * (3 - 2 * p)})`;
+  z.style.opacity = p > .92 ? (1 - p) * 12 : 1;
+  document.querySelector(".hint").style.opacity = 1 - p * 6;
+}
+addEventListener("scroll", zoom, { passive: true });
+addEventListener("resize", zoom);
+zoom();
+
+// about section content
+$("aboutTitle").textContent = about.title;
+$("aboutText").textContent = about.text;
+about.skills.forEach(k => {
+  const li = document.createElement("li");
+  li.textContent = k;
+  $("skills").append(li);
+});
+const reveal = new IntersectionObserver(l => l.forEach(e => e.target.classList.toggle("show", e.isIntersecting)), { threshold: .2 });
+reveal.observe($("about"));
+reveal.observe(document.querySelector("#contact h2"));
+document.querySelector("#contact h2").classList.add("reveal");
+
+// small buzz when the charger clicks in
+let wasPlugged = false;
+addEventListener("scroll", () => {
+  const now = $("device").classList.contains("plugged");
+  if (now && !wasPlugged) navigator.vibrate?.(35);
+  wasPlugged = now;
+}, { passive: true });

@@ -160,3 +160,29 @@ h1 span{display:block;overflow:hidden;padding-bottom:.06em}
 .phone{rotate:y var(--tilt,0)}
 .screen{background:linear-gradient(160deg,hsl(var(--h) 55% 18%),#07080a);color:#fff;font-weight:500;letter-spacing:.04em}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+/* fix: dark band over the island came from the dim layer being only 13% tall */
+.phone::after{height:100%!important;left:0!important;right:0!important;top:0!important;bottom:0!important}
+.phone{--w:min(68vw,300px,27vh)}
+/* intro zoom */
+#intro{height:260vh}
+#intro .stage{display:grid;place-content:center;justify-items:center}
+#zoom{width:200px;height:433px;padding:5px;border-radius:36px;background:linear-gradient(135deg,#9aa1ad,#1b1e25 20%,#0a0b0f 80%,#6b7280);box-shadow:0 40px 80px #000c}
+.zscreen{height:100%;border-radius:31px;background:#07080a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-weight:500;letter-spacing:.2em;font-size:.8rem}
+.hint{position:absolute;bottom:7%;color:#7f8a9e;font-size:.85rem;letter-spacing:.15em;text-transform:uppercase}
+header{min-height:90vh}
+/* about */
+#about{max-width:900px;margin:auto;padding:14vh 22px;display:grid;grid-template-columns:minmax(0,.8fr) 1fr;gap:34px;align-items:center}
+#about img{width:100%;max-height:60vh;object-fit:contain;filter:drop-shadow(0 30px 40px #000a)}
+#about h2{font-size:clamp(2rem,6vw,3.4rem);letter-spacing:-.04em;margin-bottom:14px}
+#about p{color:#aab3c2;line-height:1.6}
+#skills{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin-top:20px}
+#skills li{padding:8px 14px;border:1px solid #ffffff22;border-radius:99px;font-size:.85rem;background:#ffffff0a}
+@media(max-width:620px){#about{grid-template-columns:1fr;text-align:center}#skills{justify-content:center}#about img{max-height:42vh}}
+.reveal{opacity:0;transform:translateY(60px);filter:blur(8px);transition:opacity .9s,transform .9s,filter .9s}
+.reveal.show{opacity:1;transform:none;filter:none}
+/* charger glow, button shine */
+#device.plugged{box-shadow:0 30px 60px #000c,0 0 70px #32d74b55,inset 0 0 0 1px #fff6;transition:box-shadow .8s}
+.cta{position:relative}
+.cta,#open{overflow:hidden}
+.cta::after,#open::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#fff9,transparent 70%);translate:-120%;animation:shine 3.5s 1s infinite}
+@keyframes shine{to{translate:120%}}

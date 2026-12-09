@@ -3,18 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Atulya’s portfolio: eight web projects shown live inside phones.">
+<meta name="theme-color" content="#07080a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2307080a'/%3E%3Cpath d='M32 10 52 22v20L32 54 12 42V22Z' fill='none' stroke='%23fff' stroke-width='4'/%3E%3C/svg%3E">
 <title>Atulya | Selected work</title>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<nav class="top"><b>Atulya</b><a href="#show">Work</a><a href="#contact">Contact</a></nav>
+<nav class="top"><b>Atulya</b><a href="#show">Work</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+
+<section id="intro">
+  <div class="stage">
+    <div id="zoom"><div class="zscreen">
+      <svg viewBox="0 0 64 64" width="56" height="56" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"><path d="M32 5 56 19v26L32 59 8 45V19Z"/><path d="M21 42 32 19l11 23M26 34h12"/></svg>
+      <b>Atulya OS</b>
+    </div></div>
+    <p class="hint">Scroll to power on</p>
+  </div>
+</section>
 
 <header>
-  <h1>Ideas,<br>shipped.</h1>
+  <span class="pill"><i></i>Open to opportunities</span>
+  <h1><span>Ideas,</span><span>shipped.</span></h1>
   <p>Eight web projects designed and built by Atulya.</p>
   <a class="cta" href="#show">View the work</a>
+  <ul class="stats"><li><b>8</b>Projects</li><li><b>0</b>Libraries here</li><li><b>3</b>Files</li></ul>
 </header>
 
 <section id="show">
@@ -24,6 +39,15 @@
     <div id="phones"></div>
     <div id="line"><i></i></div>
     <button id="open">Open website</button>
+  </div>
+</section>
+
+<section id="about" class="reveal">
+  <img src="wall.png" alt="Atulya">
+  <div>
+    <h2 id="aboutTitle"></h2>
+    <p id="aboutText"></p>
+    <ul id="skills"></ul>
   </div>
 </section>
 
