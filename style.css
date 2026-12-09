@@ -106,3 +106,18 @@ footer h2{font-weight:500}
 #cable::before{left:19px;width:16px;height:12px;background:linear-gradient(90deg,#8b929e,#f4f6f8,#8b929e);border-radius:4px 4px 0 0}
 #cable::after{left:11px;top:10px;width:32px;height:62px;border-radius:7px 7px 12px 12px;background:linear-gradient(90deg,#b4bac4,#fff 35%,#eceff3 65%,#a7adb8);box-shadow:0 8px 14px #0008}
 #cable{background:linear-gradient(90deg,#b9bfc9,#fff,#b9bfc9) center 70px/13px 24px no-repeat,repeating-linear-gradient(45deg,#d9dde4 0 3px,#aeb4bf 3px 5px) center 92px/8px 100% no-repeat}
+/* visible port slot; metal tip slides inside the phone */
+#device::after{width:24px;height:5px;bottom:-1px;border-radius:4px 4px 0 0;box-shadow:0 0 0 1px #8b929e}
+#cable{margin-top:-10px}
+/* white connector: 8-contact pin, 3D-shaded grip, straight wire */
+#cable{margin-top:-24px;transform-origin:50% 0;background:linear-gradient(90deg,#b8bcc4,#fff 40%,#eceef2 65%,#aeb2ba) center 114px/10px 100% no-repeat}
+#cable::before{left:16px;top:0;width:22px;height:25px;border-radius:7px 7px 0 0;box-shadow:inset 0 0 0 1px #8d929b,inset 3px 0 3px #fff;background:repeating-linear-gradient(90deg,#d9a520 0 1px,#ffe08a 1px 1.5px,transparent 1.5px 2px) center 6px/16px 10px no-repeat,linear-gradient(90deg,#9ea3ac,#f5f6f8 45%,#a4a9b2)}
+#cable::after{content:"Atulya";writing-mode:vertical-rl;display:grid;place-items:center;color:#8b9099;font-size:.7rem;letter-spacing:.1em;left:11px;top:24px;width:32px;height:66px;border-radius:4px 4px 9px 9px;background:linear-gradient(90deg,#b9bdc5,#fff 28%,#f7f8fa 62%,#a9adb6);box-shadow:inset 0 2px 1px #fff,inset 0 -5px 6px #0002,0 10px 16px #0009}
+/* strain relief below the grip */
+#cable{--joint:linear-gradient(90deg,#b4b8c0,#fff 40%,#a9adb6)}
+#cable{background:var(--joint) center 90px/15px 26px no-repeat,linear-gradient(90deg,#b8bcc4,#fff 40%,#aeb2ba) center 114px/10px 100% no-repeat}
+/* slot is filled once plugged, with a small jolt */
+#device::after{width:22px}
+#device.plugged::after{opacity:0}
+#device.plugged{animation:jolt .35s ease}
+@keyframes jolt{40%{margin-top:-7px}}

@@ -117,7 +117,10 @@ function charge() {
   const box = $("power").getBoundingClientRect();
   const p = Math.min(1, Math.max(0, -box.top / (box.height - innerHeight)));
   const rise = Math.min(1, p / .35);
-  $("cable").style.transform = `translateY(${(1 - rise) * 60}vh)`;
+  // turns while coming up, straightens just before going in
+  const turn = Math.max(0, 1 - rise / .85);
+  $("cable").style.transform = `translateY(${(1 - rise) * 60}vh) perspective(400px) rotateY(${turn * 65}deg)`;
+  $("device").classList.toggle("plugged", rise === 1);
   const level = Math.round(20 + Math.min(1, Math.max(0, (p - .35) / .4)) * 80);
   $("level").textContent = level + "%";
   document.querySelector(".cell i").style.width = level + "%";
