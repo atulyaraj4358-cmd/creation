@@ -86,3 +86,23 @@ footer h2{font-weight:500}
 #cable::before{content:"";position:absolute;left:18px;width:18px;height:10px;background:#c9ced6;border-radius:2px}
 #cable::after{content:"";position:absolute;left:6px;top:8px;width:42px;height:56px;border-radius:12px;background:linear-gradient(90deg,#cfd4dc,#fff,#b9bfca)}
 #cable{background:linear-gradient(#e9ecf1,#e9ecf1) center 60px/10px 100% no-repeat}
+/* realistic phone */
+#device{padding:3px;background:linear-gradient(100deg,#e4e7ec,#5b616c 4%,#262a31 12%,#262a31 88%,#6a707b 96%,#d5d9df);box-shadow:0 30px 60px #000c,inset 0 0 0 1px #fff6}
+#display{border:3px solid #000}
+#display::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,#ffffff1c,transparent 32%)}
+#device::after{content:"";position:absolute;bottom:0;left:50%;translate:-50%;width:30px;height:3px;background:#050505;border-radius:3px}
+/* lock, home and profile screens */
+#display[data-state="lock"] .lock,#display[data-state="profile"] .profile{opacity:1;visibility:visible}
+#display .lock,#display .home,#display .profile{background:linear-gradient(160deg,#101a3a,#3b1d5c 55%,#0c4a5a)}
+.lock time{font-size:3.6rem;font-weight:200}
+.lock button,.profile button{background:#ffffff22;color:#fff;font-size:.8rem;padding:9px 18px}
+.app{background:none;color:#fff;display:grid;justify-items:center;gap:6px;padding:0;font-size:.75rem}
+.app i{width:62px;height:62px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(45deg,#f59e0b,#db2777,#7c3aed);font-style:normal;font-size:2rem}
+#display .profile{gap:7px}
+.avatar{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:2rem;background:#fff;color:#111}
+.profile p,.profile small{font-size:.8rem}
+.profile a{background:#0a84ff;color:#fff;border-radius:10px;padding:8px 22px;font-size:.85rem;text-decoration:none}
+/* realistic charger: metal tip, grip, strain relief, braided wire */
+#cable::before{left:19px;width:16px;height:12px;background:linear-gradient(90deg,#8b929e,#f4f6f8,#8b929e);border-radius:4px 4px 0 0}
+#cable::after{left:11px;top:10px;width:32px;height:62px;border-radius:7px 7px 12px 12px;background:linear-gradient(90deg,#b4bac4,#fff 35%,#eceff3 65%,#a7adb8);box-shadow:0 8px 14px #0008}
+#cable{background:linear-gradient(90deg,#b9bfc9,#fff,#b9bfc9) center 70px/13px 24px no-repeat,repeating-linear-gradient(45deg,#d9dde4 0 3px,#aeb4bf 3px 5px) center 92px/8px 100% no-repeat}

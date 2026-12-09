@@ -109,6 +109,10 @@ $("back").onclick = () => {
 };
 
 // Charging section: cable rises, phone charges, then wakes up
+let screenNow = "lock";
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => {
+  screenNow = $("display").dataset.state = b.dataset.go;
+});
 function charge() {
   const box = $("power").getBoundingClientRect();
   const p = Math.min(1, Math.max(0, -box.top / (box.height - innerHeight)));
@@ -117,7 +121,8 @@ function charge() {
   const level = Math.round(20 + Math.min(1, Math.max(0, (p - .35) / .4)) * 80);
   $("level").textContent = level + "%";
   document.querySelector(".cell i").style.width = level + "%";
-  $("display").dataset.state = rise < 1 ? "off" : p < .82 ? "charge" : "home";
+  if (p < .6) screenNow = "lock";
+  $("display").dataset.state = rise < 1 ? "off" : p < .82 ? "charge" : screenNow;
   $("now").textContent = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: false });
 }
 addEventListener("scroll", charge, { passive: true });
