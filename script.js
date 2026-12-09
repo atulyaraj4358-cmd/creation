@@ -19,22 +19,42 @@ const phones = sites.map(([name]) => {
   return p;
 });
 
-// Only one live preview, loaded after scrolling stops, so the page stays smooth
+// Live previews load after scrolling stops
 let current = 0, timer, waiting = false;
 
 function clearPreview() {
   clearTimeout(timer);
   document.querySelectorAll(".screen iframe").forEach(f => f.remove());
 }
+// Runs the centre phone and its two neighbours, loading them one at a time
+function onScreen(p) {
+  const r = p.getBoundingClientRect();
+  const seen = Math.min(r.right, innerWidth) - Math.max(r.left, 0);
+  return seen > r.width * .25 && r.bottom > 0 && r.top < innerHeight;
+}
+const booted = new Set();
 function showPreview() {
-  const screen = phones[current].firstChild;
+  const i = [current, current + 1, current - 1].find(n => phones[n] && onScreen(phones[n]) && !phones[n].querySelector("iframe"));
+  if (i === undefined) return;
+  const screen = phones[i].firstChild;
   const f = document.createElement("iframe");
+  const scale = screen.clientWidth / 390;
   f.sandbox = "allow-scripts allow-same-origin";
   f.tabIndex = -1;
-  f.title = sites[current][0] + " preview";
-  f.src = sites[current][1];
-  f.style.transform = `scale(${screen.clientWidth / 390})`;
+  f.title = sites[i][0] + " preview";
+  f.src = sites[i][1];
+  f.style.height = screen.clientHeight / scale + "px";
+  f.style.transform = `scale(${scale})`;
   screen.append(f);
+  if (!booted.has(i)) {
+    booted.add(i);
+    const boot = document.createElement("div");
+    boot.className = "boot";
+    boot.innerHTML = "<b>A</b><i></i>";
+    boot.onanimationend = e => { if (e.target === boot) boot.remove(); };
+    screen.append(boot);
+  }
+  timer = setTimeout(showPreview, 700);
 }
 
 function draw() {
@@ -51,13 +71,25 @@ function draw() {
   const now = Math.round(pos);
   if (now !== current) {
     current = now;
-    clearPreview();
   }
+  // switch off every phone that has left the screen
+  phones.forEach(p => {
+    if (!onScreen(p)) p.querySelector("iframe")?.remove();
+  });
   $("name").textContent = sites[now][0];
+  $("count").textContent = `${String(now + 1).padStart(2, "0")} / ${String(sites.length).padStart(2, "0")}`;
+  $("line").firstChild.style.transform = `scaleX(${(pos + 1) / sites.length})`;
   clearTimeout(timer);
-  if (box.top < innerHeight && box.bottom > 0 && !phones[now].querySelector("iframe"))
-    timer = setTimeout(showPreview, 500);
+  if (box.top < innerHeight && box.bottom > 0)
+    timer = setTimeout(showPreview, 300);
 }
+// footer list jumps back to any project
+sites.forEach(([name], i) => {
+  const b = document.createElement("button");
+  b.textContent = name;
+  b.onclick = () => scrollTo({ top: $("show").offsetTop + i / (sites.length - 1) * ($("show").offsetHeight - innerHeight), behavior: "smooth" });
+  $("index").append(b);
+});
 const request = () => {
   if (!waiting) { waiting = true; requestAnimationFrame(draw); }
 };
