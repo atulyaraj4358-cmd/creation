@@ -169,13 +169,29 @@ document.querySelectorAll("button, .cta").forEach(b => {
   b.addEventListener("pointerdown", () => b.animate([{ scale: 1 }, { scale: .94 }, { scale: 1 }], { duration: 260, easing: "ease-out" }));
 });
 
-// intro: the camera zooms into a phone, whose screen becomes the page
+// intro: a real-looking 3D phone turns around, powers on, then we zoom into its screen
+const body = $("body");
+for (let k = 0; k < 15; k++) {
+  const sl = document.createElement("div");
+  sl.className = "slice";
+  sl.style.transform = `translateZ(${(k - 7) * 1.1}px)`;
+  body.prepend(sl);
+}
+const smooth = (p, a, b) => { const t = Math.min(1, Math.max(0, (p - a) / (b - a))); return t * t * (3 - 2 * t); };
+let sway = 0;
+addEventListener("pointermove", e => sway = e.clientX / innerWidth - .5, { passive: true });
 function zoom() {
   const box = $("intro").getBoundingClientRect();
   const p = Math.min(1, Math.max(0, -box.top / (box.height - innerHeight)));
-  const z = $("zoom"), full = Math.max(innerWidth / 180, innerHeight / 390) * 1.08;
-  z.style.transform = `scale(${1 + (full - 1) * p * p * (3 - 2 * p)})`;
-  z.style.opacity = p > .92 ? (1 - p) * 12 : 1;
+  const turn = smooth(p, 0, .5), zoomT = smooth(p, .72, 1);
+  const w = body.offsetWidth, h = body.offsetHeight;
+  const full = Math.max(innerWidth / (w - 14), innerHeight / (h - 14)) * 1.06;
+  body.style.transform = `rotateX(${16 * (1 - turn)}deg) rotateY(${-170 * (1 - turn) + sway * 14 * turn * (1 - zoomT)}deg)`;
+  body.style.setProperty("--g", `${100 + turn * 160}deg`);
+  $("zoom").style.transform = `scale(${1 + (full - 1) * zoomT})`;
+  $("zoom").style.opacity = p > .96 ? (1 - p) * 25 : 1;
+  $("zoom").classList.toggle("on", p > .52);
+  $("floor").style.opacity = (1 - zoomT) * (.5 + turn * .5);
   document.querySelector(".hint").style.opacity = 1 - p * 6;
 }
 addEventListener("scroll", zoom, { passive: true });
