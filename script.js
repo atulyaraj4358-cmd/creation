@@ -169,34 +169,66 @@ document.querySelectorAll("button, .cta").forEach(b => {
   b.addEventListener("pointerdown", () => b.animate([{ scale: 1 }, { scale: .94 }, { scale: 1 }], { duration: 260, easing: "ease-out" }));
 });
 
-// intro: a real-looking 3D phone turns around, powers on, then we zoom into its screen
-const body = $("body");
-for (let k = 0; k < 15; k++) {
-  const sl = document.createElement("div");
-  sl.className = "slice";
-  sl.style.transform = `translateZ(${(k - 7) * 1.1}px)`;
-  body.prepend(sl);
+// opening: hold to power on, boot, lock screen, swipe up
+const gate = $("gate");
+let seen = false;
+try { seen = sessionStorage.getItem("gate"); } catch (e) {}
+function closeGate() {
+  gate.remove();
+  document.body.style.overflow = "";
+  try { sessionStorage.setItem("gate", "1"); } catch (e) {}
 }
-const smooth = (p, a, b) => { const t = Math.min(1, Math.max(0, (p - a) / (b - a))); return t * t * (3 - 2 * t); };
-let sway = 0;
-addEventListener("pointermove", e => sway = e.clientX / innerWidth - .5, { passive: true });
-function zoom() {
-  const box = $("intro").getBoundingClientRect();
-  const p = Math.min(1, Math.max(0, -box.top / (box.height - innerHeight)));
-  const turn = smooth(p, 0, .5), zoomT = smooth(p, .72, 1);
-  const w = body.offsetWidth, h = body.offsetHeight;
-  const full = Math.max(innerWidth / (w - 14), innerHeight / (h - 14)) * 1.06;
-  body.style.transform = `rotateX(${16 * (1 - turn)}deg) rotateY(${-170 * (1 - turn) + sway * 14 * turn * (1 - zoomT)}deg)`;
-  body.style.setProperty("--g", `${100 + turn * 160}deg`);
-  $("zoom").style.transform = `scale(${1 + (full - 1) * zoomT})`;
-  $("zoom").style.opacity = p > .96 ? (1 - p) * 25 : 1;
-  $("zoom").classList.toggle("on", p > .52);
-  $("floor").style.opacity = (1 - zoomT) * (.5 + turn * .5);
-  document.querySelector(".hint").style.opacity = 1 - p * 6;
+if (seen) closeGate();
+else {
+  document.body.style.overflow = "hidden";
+  let hold, started = false;
+  const tick = () => {
+    const d = new Date();
+    $("gTime").innerHTML = `<span>${String(d.getHours()).padStart(2, "0")}</span><span>${String(d.getMinutes()).padStart(2, "0")}</span>`;
+    $("gDate").textContent = d.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
+  };
+  tick();
+  const lock = () => { gate.dataset.s = "lock"; };
+  const boot = () => {
+    if (started) return;
+    started = true;
+    navigator.vibrate?.(60);
+    gate.dataset.s = "boot";
+    setTimeout(lock, 2000);
+  };
+  const press = () => { if (started) return; $("hold").classList.add("on"); hold = setTimeout(boot, 1100); };
+  const release = () => { clearTimeout(hold); $("hold").classList.remove("on"); };
+  $("hold").addEventListener("pointerdown", press);
+  ["pointerup", "pointerleave", "pointercancel"].forEach(ev => $("hold").addEventListener(ev, release));
+  $("hold").addEventListener("keydown", e => { if (e.key === "Enter") boot(); });
+  $("hold").oncontextmenu = e => e.preventDefault();
+
+  let y0 = null;
+  const layer = $("lockLayer");
+  const unlockNow = () => {
+    layer.style.transition = "transform .7s cubic-bezier(.7,0,.2,1)";
+    layer.style.transform = "translateY(-105%)";
+    gate.dataset.s = "open";
+    navigator.vibrate?.(20);
+    setTimeout(closeGate, 750);
+  };
+  layer.addEventListener("pointerdown", e => { y0 = e.clientY; layer.style.transition = "none"; });
+  layer.addEventListener("pointermove", e => {
+    if (y0 === null) return;
+    layer.style.transform = `translateY(${Math.min(0, e.clientY - y0)}px)`;
+  });
+  const end = e => {
+    if (y0 === null) return;
+    const dy = e.clientY - y0;
+    y0 = null;
+    if (dy < -innerHeight * .2) unlockNow();
+    else { layer.style.transition = "transform .4s"; layer.style.transform = ""; }
+  };
+  layer.addEventListener("pointerup", end);
+  layer.addEventListener("pointercancel", end);
+  $("unlock").onclick = unlockNow;
+  $("skip").onclick = closeGate;
 }
-addEventListener("scroll", zoom, { passive: true });
-addEventListener("resize", zoom);
-zoom();
 
 // about section content
 $("aboutTitle").textContent = about.title;
