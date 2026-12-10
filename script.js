@@ -183,15 +183,15 @@ addEventListener("pointermove", e => sway = e.clientX / innerWidth - .5, { passi
 function zoom() {
   const box = $("intro").getBoundingClientRect();
   const p = Math.min(1, Math.max(0, -box.top / (box.height - innerHeight)));
-  const turn = smooth(p, 0, .5), zoomT = smooth(p, .72, 1);
+  const settle = smooth(p, 0, .4), zoomT = smooth(p, .6, 1);
   const w = body.offsetWidth, h = body.offsetHeight;
   const full = Math.max(innerWidth / (w - 14), innerHeight / (h - 14)) * 1.06;
-  body.style.transform = `rotateX(${16 * (1 - turn)}deg) rotateY(${-170 * (1 - turn) + sway * 14 * turn * (1 - zoomT)}deg)`;
-  body.style.setProperty("--g", `${100 + turn * 160}deg`);
+  body.style.transform = `rotateX(${9 * (1 - settle)}deg) rotateY(${-16 * (1 - settle) + sway * 10 * (1 - zoomT)}deg)`;
+  body.style.setProperty("--g", `${100 + settle * 60}deg`);
   $("zoom").style.transform = `scale(${1 + (full - 1) * zoomT})`;
   $("zoom").style.opacity = p > .96 ? (1 - p) * 25 : 1;
-  $("zoom").classList.toggle("on", p > .52);
-  $("floor").style.opacity = (1 - zoomT) * (.5 + turn * .5);
+  $("zoom").classList.toggle("on", p > .12);
+  $("floor").style.opacity = (1 - zoomT) * (.5 + settle * .5);
   document.querySelector(".hint").style.opacity = 1 - p * 6;
 }
 addEventListener("scroll", zoom, { passive: true });
