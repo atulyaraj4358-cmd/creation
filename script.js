@@ -176,6 +176,7 @@ function zoom() {
   const full = Math.max(innerWidth / 180, innerHeight / 390) * 1.08;
   $("phone2").style.transform = `scale(${1 + (full - 1) * p * p * (3 - 2 * p)})`;
   $("phone2").style.opacity = p > .92 ? (1 - p) * 12 : 1;
+  $("phone2").style.setProperty("--p", p);
   document.querySelector(".hint2").style.opacity = 1 - p * 6;
 }
 addEventListener("scroll", zoom, { passive: true });

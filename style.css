@@ -243,3 +243,14 @@ header{min-height:90vh}
 .scr2{position:relative;height:100%;border-radius:31px;background:#07080a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-weight:500;letter-spacing:.2em;font-size:.8rem}
 .scr2::before{content:"";position:absolute;top:2.2%;left:50%;translate:-50%;width:32%;height:4.3%;border-radius:99px;background:#000}
 .hint2{position:absolute;bottom:7%;color:#7f8a9e;font-size:.85rem;letter-spacing:.15em;text-transform:uppercase}
+/* quiet luxury for the intro phone (zoom itself is unchanged) */
+#phone2{position:relative;background:linear-gradient(135deg,#d9dde3,#6f7580 12%,#1a1d23 30%,#0b0c10 70%,#7d838e 90%,#e4e7ec);box-shadow:0 50px 90px #000d,0 0 0 1px #ffffff26,inset 0 0 0 1px #ffffff40,inset 0 2px 3px #fff6;animation:arrive 1.6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes arrive{from{filter:blur(18px);translate:0 30px}}
+#phone2::before{content:"";position:absolute;inset:-40%;z-index:-1;border-radius:50%;background:radial-gradient(circle,#5b7cff30,#a56bff14 40%,transparent 68%);filter:blur(30px)}
+#intro2 .stage::after{content:"";position:absolute;left:50%;top:calc(50% + 232px);translate:-50%;width:240px;height:26px;border-radius:50%;background:radial-gradient(#0009,transparent 70%);filter:blur(8px)}
+.scr2{background:radial-gradient(circle at 50% 30%,#141a2b,#07080a 70%);box-shadow:inset 0 0 0 1px #ffffff14;overflow:hidden}
+.scr2::after{content:"";position:absolute;inset:-20%;pointer-events:none;background:linear-gradient(115deg,transparent 38%,#ffffff1c 48%,#ffffff08 52%,transparent 62%);translate:calc(-60% + var(--p,0) * 160%)}
+.scr2 svg{filter:drop-shadow(0 0 14px #ffffff55);animation:breathe 3.6s ease-in-out infinite}
+@keyframes breathe{50%{filter:drop-shadow(0 0 26px #ffffffaa);opacity:.85}}
+.scr2 b{background:linear-gradient(90deg,#8d95a3,#fff,#8d95a3);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.34em;text-indent:.34em;font-weight:500}
+.hint2{letter-spacing:.3em}
