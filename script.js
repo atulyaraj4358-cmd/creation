@@ -169,30 +169,14 @@ document.querySelectorAll("button, .cta").forEach(b => {
   b.addEventListener("pointerdown", () => b.animate([{ scale: 1 }, { scale: .94 }, { scale: 1 }], { duration: 260, easing: "ease-out" }));
 });
 
-// intro: a real-looking 3D phone turns around, powers on, then we zoom into its screen
-const body = $("body");
-for (let k = 0; k < 15; k++) {
-  const sl = document.createElement("div");
-  sl.className = "slice";
-  sl.style.transform = `translateZ(${(k - 7) * 1.1}px)`;
-  body.prepend(sl);
-}
-const smooth = (p, a, b) => { const t = Math.min(1, Math.max(0, (p - a) / (b - a))); return t * t * (3 - 2 * t); };
-let sway = 0;
-addEventListener("pointermove", e => sway = e.clientX / innerWidth - .5, { passive: true });
+// intro: the phone screen fills the whole page as you scroll
 function zoom() {
-  const box = $("intro").getBoundingClientRect();
+  const box = $("intro2").getBoundingClientRect();
   const p = Math.min(1, Math.max(0, -box.top / (box.height - innerHeight)));
-  const settle = smooth(p, 0, .4), zoomT = smooth(p, .6, 1);
-  const w = body.offsetWidth, h = body.offsetHeight;
-  const full = Math.max(innerWidth / (w - 14), innerHeight / (h - 14)) * 1.06;
-  body.style.transform = `rotateX(${9 * (1 - settle)}deg) rotateY(${-16 * (1 - settle) + sway * 10 * (1 - zoomT)}deg)`;
-  body.style.setProperty("--g", `${100 + settle * 60}deg`);
-  $("zoom").style.transform = `scale(${1 + (full - 1) * zoomT})`;
-  $("zoom").style.opacity = p > .96 ? (1 - p) * 25 : 1;
-  $("zoom").classList.toggle("on", p > .12);
-  $("floor").style.opacity = (1 - zoomT) * (.5 + settle * .5);
-  document.querySelector(".hint").style.opacity = 1 - p * 6;
+  const full = Math.max(innerWidth / 180, innerHeight / 390) * 1.08;
+  $("phone2").style.transform = `scale(${1 + (full - 1) * p * p * (3 - 2 * p)})`;
+  $("phone2").style.opacity = p > .92 ? (1 - p) * 12 : 1;
+  document.querySelector(".hint2").style.opacity = 1 - p * 6;
 }
 addEventListener("scroll", zoom, { passive: true });
 addEventListener("resize", zoom);
