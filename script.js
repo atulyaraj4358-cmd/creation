@@ -169,14 +169,37 @@ document.querySelectorAll("button, .cta").forEach(b => {
   b.addEventListener("pointerdown", () => b.animate([{ scale: 1 }, { scale: .94 }, { scale: 1 }], { duration: 260, easing: "ease-out" }));
 });
 
-// intro: the phone screen fills the whole page as you scroll
+// intro: phone parts float in the air, fly together, the screen lights up, then we zoom into it
+const smooth = (p, a, b) => { const t = Math.min(1, Math.max(0, (p - a) / (b - a))); return t * t * (3 - 2 * t); };
+// id, start, end, final depth, [x, y, depth, rotX, rotY, rotZ] while flying apart
+const PARTS = [
+  ["p-board", .02, .30, -3, [90, -70, -200, 30, 25, 18]],
+  ["p-batt", .06, .34, -6, [-120, 100, -420, -20, 40, -25]],
+  ["p-cam", .10, .38, -8, [-170, -160, -320, 40, -50, 30]],
+  ["p-back", .15, .44, -12, [70, 50, -700, 25, -35, 12]],
+  ["p-frame", .21, .50, 0, [40, -40, 180, -15, 20, -8]],
+  ["p-screen", .27, .56, 12, [0, -60, 560, 10, -25, 6]],
+  ["b1", .05, .40, 0, [-60, -200, 120, 0, 0, 90]], ["b2", .08, .42, 0, [140, 160, -100, 0, 0, 45]],
+  ["b3", .11, .44, 0, [-190, 20, 260, 0, 0, 20]], ["b4", .14, .46, 0, [170, -130, 300, 0, 0, 70]],
+  ["b5", .06, .38, 0, [30, 220, -250, 0, 0, 10]], ["b6", .12, .45, 0, [-80, 180, 200, 0, 0, 60]]
+].map(([id, s, e, z, o]) => [$(id), s, e, z, o]);
 function zoom() {
   const box = $("intro2").getBoundingClientRect();
   const p = Math.min(1, Math.max(0, -box.top / (box.height - innerHeight)));
+  PARTS.forEach(([el, s, e, z, o]) => {
+    const t = smooth(p, s, e), k = (1 - t) * .55;
+    el.style.transform = `translate3d(${o[0] * k}px,${o[1] * k}px,${z + o[2] * k}px) rotateX(${o[3] * k}deg) rotateY(${o[4] * k}deg) rotateZ(${o[5] * k}deg)`;
+    el.style.opacity = el.classList.contains("bit") ? Math.min(1, t * 6) * (1 - smooth(p, .45, .5)) : 1;
+  });
+  const turn = smooth(p, .2, .62), look = smooth(p, .12, .3) * (1 - smooth(p, .3, .5));
+  const base = Math.min(1, innerWidth / 430) * (1 + look * .5);
   const full = Math.max(innerWidth / 180, innerHeight / 390) * 1.08;
-  $("phone2").style.transform = `scale(${1 + (full - 1) * p * p * (3 - 2 * p)})`;
-  $("phone2").style.opacity = p > .92 ? (1 - p) * 12 : 1;
-  $("phone2").style.setProperty("--p", p);
+  const zoomT = smooth(p, .72, 1);
+  $("rig").style.transform = `rotateX(${58 * (1 - turn)}deg) rotateY(${-48 * (1 - turn)}deg) rotateZ(${20 * (1 - turn)}deg)`;
+  $("asm").style.transform = `scale(${base * (1 + (full / base - 1) * zoomT)})`;
+  $("asm").style.opacity = p > .96 ? (1 - p) * 25 : 1;
+  $("p-screen").classList.toggle("on", p > .6);
+  $("floorline").style.opacity = 1 - smooth(p, .5, .7);
   document.querySelector(".hint2").style.opacity = 1 - p * 6;
 }
 addEventListener("scroll", zoom, { passive: true });
@@ -213,41 +236,6 @@ function cover(im, alpha) {
   cx.globalAlpha = alpha;
   cx.drawImage(im, (cv.width - w) / 2, (cv.height - h) / 2, w, h);
 }
-// tappable orbs: positions measured on each film frame (source picture is 1280x720)
-const TRACK = {"204":[[562,61],[749,82],[749,82],[833,292],[751,345],[677,370],[539,346],[509,101]],"205":[[517,96],[704,63],[760,95],[798,270],[741,349],[676,374],[575,380],[480,145]],"206":[[528,89],[716,68],[768,105],[789,281],[737,352],[676,375],[558,366],[486,135]],"207":[[546,78],[734,80],[782,122],[777,308],[724,360],[676,375],[537,348],[497,119]],"208":[[568,68],[755,95],[795,144],[767,328],[767,328],[714,366],[515,332],[476,154]],"209":[[541,80],[732,81],[781,122],[789,301],[740,352],[681,374],[538,353],[494,124]],"210":[[567,67],[755,96],[797,144],[770,323],[714,364],[641,368],[567,384],[513,102]],"211":[[536,82],[725,73],[776,113],[792,298],[747,341],[683,371],[539,349],[489,126]],"212":[[515,93],[759,91],[759,91],[805,264],[711,357],[711,357],[569,361],[515,93]],"213":[[539,73],[730,67],[779,108],[793,288],[745,338],[681,365],[542,345],[493,115]],"214":[[565,58],[756,83],[797,130],[775,310],[775,310],[649,366],[517,324],[474,146]],"215":[[541,67],[733,65],[784,109],[793,287],[745,336],[678,363],[541,341],[493,112]],"216":[[512,91],[756,80],[798,131],[774,309],[717,349],[717,349],[516,321],[512,91]],"217":[[535,76],[722,63],[774,101],[805,246],[750,326],[687,356],[549,341],[491,120]],"218":[[557,72],[734,76],[784,116],[794,299],[732,333],[665,354],[541,350],[510,111]]};
-let activeOrb = -1;
-const orbEls = Array.from({ length: 8 }, (_, i) => {
-  const b = document.createElement("button");
-  b.className = "orb";
-  b.dataset.name = sites[i][0];
-  b.setAttribute("aria-label", "Open " + sites[i][0]);
-  b.onclick = () => {
-    if (activeOrb === i) { openSite(i); return; }
-    activeOrb = i;
-    navigator.vibrate?.(15);
-    orbEls.forEach((e, k) => e.classList.toggle("on", k === i));
-  };
-  $("orbs").append(b);
-  return b;
-});
-function placeOrbs(n) {
-  const w = cv.width || innerWidth, h = cv.height || innerHeight;
-  const s = Math.max(w / 1280, h / 720), ox = (w - 1280 * s) / 2, oy = (h - 720 * s) / 2;
-  const lo = Math.min(217.9, Math.max(204, n)), k = Math.floor(lo), t = lo - k;
-  const A = TRACK[k], B = TRACK[k + 1] || A;
-  const a = Math.min(1, Math.max(0, (n - 204) / 2)) * Math.min(1, Math.max(0, (217.5 - n) / 1.5));
-  $("orbs").style.opacity = a;
-  $("orbs").style.pointerEvents = a > .6 ? "auto" : "none";
-  if (a <= 0 && activeOrb >= 0) { activeOrb = -1; orbEls.forEach(e => e.classList.remove("on")); }
-  orbEls.forEach((el, i) => {
-    const x = ox + (A[i][0] + (B[i][0] - A[i][0]) * t) * s, y = oy + (A[i][1] + (B[i][1] - A[i][1]) * t) * s;
-    el.style.left = x + "px";
-    el.style.top = y + "px";
-    el.classList.toggle("l", x > w * .62);
-    el.classList.toggle("r", x < w * .38);
-    el.classList.toggle("d", y < 190);
-  });
-}
 function sceneFrame() {
   queued = false;
   const box = $("scene").getBoundingClientRect();
@@ -262,7 +250,6 @@ function sceneFrame() {
     if (a) { cover(a, 1); if (b && frac > .02) cover(b, frac); cx.globalAlpha = 1; }
   }
   cv.style.opacity = Math.min(1, p * 20);
-  placeOrbs(f + 1);
   $("sceneEnd").style.opacity = Math.max(0, (p - .93) * 14);
   $("sceneEnd").style.pointerEvents = p > .96 ? "auto" : "none";
 }
