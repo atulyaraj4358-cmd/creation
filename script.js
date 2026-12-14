@@ -183,6 +183,40 @@ addEventListener("scroll", zoom, { passive: true });
 addEventListener("resize", zoom);
 zoom();
 
+// scene: still pictures from Atulya's own film, played by the scroll (no video element)
+const FRAMES = 86, pics = [];
+const cv = $("reel"), cx = cv.getContext("2d");
+let shown = -1, queued = false;
+for (let k = 1; k <= FRAMES; k++) {
+  const im = new Image();
+  im.src = `frames/f${String(k).padStart(3, "0")}.jpg`;
+  im.onload = () => { if (k === 1 || k === shown + 1) askScene(); };
+  pics.push(im);
+}
+function paint(i) {
+  let im = pics[i];
+  while (i > 0 && !(im.complete && im.naturalWidth)) im = pics[--i];
+  if (!im.naturalWidth) return;
+  if (cv.width !== innerWidth || cv.height !== innerHeight) { cv.width = innerWidth; cv.height = innerHeight; shown = -1; }
+  const s = Math.max(cv.width / im.naturalWidth, cv.height / im.naturalHeight);
+  const w = im.naturalWidth * s, h = im.naturalHeight * s;
+  cx.drawImage(im, (cv.width - w) / 2, (cv.height - h) / 2, w, h);
+  shown = i;
+}
+function sceneFrame() {
+  queued = false;
+  const box = $("scene").getBoundingClientRect();
+  if (box.bottom < -50 || box.top > innerHeight + 50) return;
+  const p = Math.min(1, Math.max(0, -box.top / (box.height - innerHeight)));
+  const i = Math.min(FRAMES - 1, Math.floor(p * FRAMES));
+  if (i !== shown) paint(i);
+  cv.style.opacity = Math.min(1, p * 16, (1 - p) * 16 + .3);
+}
+function askScene() { if (!queued) { queued = true; requestAnimationFrame(sceneFrame); } }
+addEventListener("scroll", askScene, { passive: true });
+addEventListener("resize", askScene);
+sceneFrame();
+
 // about section content
 $("aboutTitle").textContent = about.title;
 $("aboutText").textContent = about.text;

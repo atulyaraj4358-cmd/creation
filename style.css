@@ -254,3 +254,12 @@ header{min-height:90vh}
 @keyframes breathe{50%{filter:drop-shadow(0 0 26px #ffffffaa);opacity:.85}}
 .scr2 b{background:linear-gradient(90deg,#8d95a3,#fff,#8d95a3);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.34em;text-indent:.34em;font-weight:500}
 .hint2{letter-spacing:.3em}
+/* film: scroll-scrubbed camera move */
+#film{height:700vh;background:#07080a}
+#film .stage{background:#07080a}
+#reel{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:var(--fade,0);transform:scale(1.04)}
+.veil{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,#07080acc),linear-gradient(#07080a99,transparent 18%,transparent 80%,#07080acc)}
+/* scene: pictures played by scroll */
+#scene{height:650vh;background:#07080a}
+#scene .stage{background:#07080a}
+#reel{position:absolute;inset:0;width:100%;height:100%;opacity:0}
