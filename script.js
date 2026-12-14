@@ -183,38 +183,56 @@ addEventListener("scroll", zoom, { passive: true });
 addEventListener("resize", zoom);
 zoom();
 
-// scene: still pictures from Atulya's own film, played by the scroll (no video element)
-const FRAMES = 86, pics = [];
+// scene: the whole film as still pictures, played and blended by the scroll (no video element)
+const FRAMES = 258, FPS = 10, pics = [];
 const cv = $("reel"), cx = cv.getContext("2d");
-let shown = -1, queued = false;
-for (let k = 1; k <= FRAMES; k++) {
-  const im = new Image();
-  im.src = `frames/f${String(k).padStart(3, "0")}.jpg`;
-  im.onload = () => { if (k === 1 || k === shown + 1) askScene(); };
-  pics.push(im);
+// scroll position -> second of the film: slow opening, long middle, quicker finish
+const knotP = [0, .2, .58, .78, 1], knotT = [0, 6, 14, 20, 25.0];
+function filmTime(p) {
+  for (let k = 1; k < knotP.length; k++)
+    if (p <= knotP[k]) return knotT[k - 1] + (p - knotP[k - 1]) / (knotP[k] - knotP[k - 1]) * (knotT[k] - knotT[k - 1]);
+  return knotT[knotT.length - 1];
 }
-function paint(i) {
-  let im = pics[i];
-  while (i > 0 && !(im.complete && im.naturalWidth)) im = pics[--i];
-  if (!im.naturalWidth) return;
-  if (cv.width !== innerWidth || cv.height !== innerHeight) { cv.width = innerWidth; cv.height = innerHeight; shown = -1; }
+let queued = false, next = 0, last = "";
+function loadMore() {
+  while (next < FRAMES && loading < 8) {
+    const k = next++, im = new Image();
+    loading++;
+    im.onload = im.onerror = () => { loading--; askScene(); loadMore(); };
+    im.src = `frames/f${String(k + 1).padStart(3, "0")}.jpg`;
+    pics[k] = im;
+  }
+}
+let loading = 0;
+loadMore();
+const ready = k => pics[k] && pics[k].complete && pics[k].naturalWidth;
+function pick(k) { while (k > 0 && !ready(k)) k--; return ready(k) ? pics[k] : null; }
+function cover(im, alpha) {
   const s = Math.max(cv.width / im.naturalWidth, cv.height / im.naturalHeight);
   const w = im.naturalWidth * s, h = im.naturalHeight * s;
+  cx.globalAlpha = alpha;
   cx.drawImage(im, (cv.width - w) / 2, (cv.height - h) / 2, w, h);
-  shown = i;
 }
 function sceneFrame() {
   queued = false;
   const box = $("scene").getBoundingClientRect();
   if (box.bottom < -50 || box.top > innerHeight + 50) return;
   const p = Math.min(1, Math.max(0, -box.top / (box.height - innerHeight)));
-  const i = Math.min(FRAMES - 1, Math.floor(p * FRAMES));
-  if (i !== shown) paint(i);
-  cv.style.opacity = Math.min(1, p * 16, (1 - p) * 16 + .3);
+  const f = Math.min(FRAMES - 1.001, filmTime(p) * FPS), i = Math.floor(f), frac = f - i;
+  const key = i + ":" + frac.toFixed(2) + ":" + (pics[i] && pics[i].complete) + (pics[i + 1] && pics[i + 1].complete);
+  if (key !== last) {
+    last = key;
+    if (cv.width !== innerWidth || cv.height !== innerHeight) { cv.width = innerWidth; cv.height = innerHeight; }
+    const a = pick(i), b = ready(i + 1) ? pics[i + 1] : null;
+    if (a) { cover(a, 1); if (b && frac > .02) cover(b, frac); cx.globalAlpha = 1; }
+  }
+  cv.style.opacity = Math.min(1, p * 20);
+  $("sceneEnd").style.opacity = Math.max(0, (p - .93) * 14);
+  $("sceneEnd").style.pointerEvents = p > .96 ? "auto" : "none";
 }
 function askScene() { if (!queued) { queued = true; requestAnimationFrame(sceneFrame); } }
 addEventListener("scroll", askScene, { passive: true });
-addEventListener("resize", askScene);
+addEventListener("resize", () => { last = ""; askScene(); });
 sceneFrame();
 
 // about section content
