@@ -270,7 +270,10 @@ function drawFlip(p) {
   fc.style.top = stage.height / 2 - (innerHeight / 2 - FLIP_TOP) * s - 0 + "px";
 }
 let lastMin = "";
+let stageH = 0;
 function zoom() {
+  // keep the stage exactly as tall as what you can see, so the zoom stays centred when the browser bar hides
+  if (stageH !== innerHeight) { stageH = innerHeight; $("intro2").firstElementChild.style.height = innerHeight + "px"; }
   const box = $("intro2").getBoundingClientRect();
   const p = Math.min(1, Math.max(0, -box.top / (box.height - innerHeight)));
   const turn = smooth(p, 0, .56), flip = smooth(p, .72, .84), zoomT = smooth(p, .86, 1);
