@@ -169,37 +169,39 @@ document.querySelectorAll("button, .cta").forEach(b => {
   b.addEventListener("pointerdown", () => b.animate([{ scale: 1 }, { scale: .94 }, { scale: 1 }], { duration: 260, easing: "ease-out" }));
 });
 
-// intro: phone parts float in the air, fly together, the screen lights up, then we zoom into it
+// intro: the parts of the phone float in the air, fly together, the phone turns and its screen lights up
 const smooth = (p, a, b) => { const t = Math.min(1, Math.max(0, (p - a) / (b - a))); return t * t * (3 - 2 * t); };
-// id, start, end, final depth, [x, y, depth, rotX, rotY, rotZ] while flying apart
+// id, native size, assembled size, assembled position, floating position, start, end
 const PARTS = [
-  ["p-board", .02, .30, -3, [90, -70, -200, 30, 25, 18]],
-  ["p-batt", .06, .34, -6, [-120, 100, -420, -20, 40, -25]],
-  ["p-cam", .10, .38, -8, [-170, -160, -320, 40, -50, 30]],
-  ["p-back", .15, .44, -12, [70, 50, -700, 25, -35, 12]],
-  ["p-frame", .21, .50, 0, [40, -40, 180, -15, 20, -8]],
-  ["p-screen", .27, .56, 12, [0, -60, 560, 10, -25, 6]],
-  ["b1", .05, .40, 0, [-60, -200, 120, 0, 0, 90]], ["b2", .08, .42, 0, [140, 160, -100, 0, 0, 45]],
-  ["b3", .11, .44, 0, [-190, 20, 260, 0, 0, 20]], ["b4", .14, .46, 0, [170, -130, 300, 0, 0, 70]],
-  ["b5", .06, .38, 0, [30, 220, -250, 0, 0, 10]], ["b6", .12, .45, 0, [-80, 180, 200, 0, 0, 60]]
-].map(([id, s, e, z, o]) => [$(id), s, e, z, o]);
+  ["t-back", 202, 595, 202, 595, [0, 0, 30], [-160, 0, 270], .00, .46],
+  ["t-frame", 196, 529, 200, 590, [0, 0, 10], [-40, 6, 170], .06, .5],
+  ["t-cams", 81, 117, 122, 176, [-40, -175, 0], [110, -150, 110], .10, .5],
+  ["t-batt", 83, 212, 125, 318, [10, 95, -10], [120, 60, 40], .14, .52],
+  ["t-board", 124, 212, 186, 318, [0, -60, -20], [210, -70, -30], .18, .54],
+  ["t-speaker", 153, 69, 153, 69, [0, 250, -5], [150, 200, 0], .22, .55],
+  ["t-screen", 200, 590, 200, 590, [0, 0, -40], [300, 10, -200], .26, .58]
+].map(([id, w, h, fw, fh, F, E, s, e]) => [$(id), w, h, fw, fh, F, E, s, e]);
 function zoom() {
   const box = $("intro2").getBoundingClientRect();
   const p = Math.min(1, Math.max(0, -box.top / (box.height - innerHeight)));
-  PARTS.forEach(([el, s, e, z, o]) => {
-    const t = smooth(p, s, e), k = (1 - t) * .55;
-    el.style.transform = `translate3d(${o[0] * k}px,${o[1] * k}px,${z + o[2] * k}px) rotateX(${o[3] * k}deg) rotateY(${o[4] * k}deg) rotateZ(${o[5] * k}deg)`;
-    el.style.opacity = el.classList.contains("bit") ? Math.min(1, t * 6) * (1 - smooth(p, .45, .5)) : 1;
+  const k = Math.min(innerWidth / 390, innerHeight / 844) * .72;
+  const turn = smooth(p, 0, .56), flip = smooth(p, .6, .76), zoomT = smooth(p, .78, 1);
+  PARTS.forEach(([el, w, h, fw, fh, F, E, s, e], idx) => {
+    const t = smooth(p, s, e), q = 1 - t;
+    el.style.width = w * k + "px";
+    el.style.height = h * k + "px";
+    el.style.marginLeft = -w * k / 2 + "px";
+    el.style.marginTop = -h * k / 2 + "px";
+    const x = (F[0] + (E[0] - F[0]) * q) * k, y = (F[1] + (E[1] - F[1]) * q) * k, z = (F[2] + (E[2] - F[2]) * q) * k;
+    const sx = 1 + (fw / w - 1) * t, sy = 1 + (fh / h - 1) * t;
+    el.style.transform = `translate3d(${x}px,${y}px,${z}px) rotateZ(${(idx % 2 ? 1 : -1) * 14 * q}deg) rotateX(${12 * q}deg) scale(${sx},${sy})`;
   });
-  const turn = smooth(p, .2, .62), look = smooth(p, .12, .3) * (1 - smooth(p, .3, .5));
-  const base = Math.min(1, innerWidth / 430) * (1 + look * .5);
-  const full = Math.max(innerWidth / 180, innerHeight / 390) * 1.08;
-  const zoomT = smooth(p, .72, 1);
-  $("rig").style.transform = `rotateX(${58 * (1 - turn)}deg) rotateY(${-48 * (1 - turn)}deg) rotateZ(${20 * (1 - turn)}deg)`;
-  $("asm").style.transform = `scale(${base * (1 + (full / base - 1) * zoomT)})`;
+  const full = Math.max(innerWidth / (200 * k * .94), innerHeight / (590 * k * .94));
+  $("rig").style.transform = `rotateX(${10 * (1 - turn)}deg) rotateY(${-30 * (1 - turn) + 180 * flip}deg)`;
+  $("asm").style.transform = `scale(${(.55 + .45 * turn) * (1 + (full / (.55 + .45 * turn) - 1) * zoomT)})`;
   $("asm").style.opacity = p > .96 ? (1 - p) * 25 : 1;
-  $("p-screen").classList.toggle("on", p > .6);
-  $("floorline").style.opacity = 1 - smooth(p, .5, .7);
+  $("t-screen").classList.toggle("on", p > .78);
+  $("clk").textContent = new Date().toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", hour12: false });
   document.querySelector(".hint2").style.opacity = 1 - p * 6;
 }
 addEventListener("scroll", zoom, { passive: true });

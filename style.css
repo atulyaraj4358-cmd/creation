@@ -291,3 +291,35 @@ header{min-height:90vh}
 #p-screen.on .scr3{background:radial-gradient(circle at 50% 30%,#141a2b,#07080a 70%)}
 #p-screen::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,#ffffff22,transparent 35%);pointer-events:none}
 .bit{inset:auto;width:14px;height:14px;left:93px;top:210px;border-radius:3px;background:linear-gradient(135deg,#c9ced6,#6b7280)}
+/* ---- white studio with the user's own phone design ---- */
+#intro2 .stage{background:radial-gradient(ellipse at 50% 38%,#fff,#e6e9ee 75%);perspective:1500px}
+#intro2 .stage::after{display:none}
+.shadow{position:absolute;left:50%;top:76%;width:60vmin;height:7vmin;translate:-50%;border-radius:50%;background:radial-gradient(#0003,transparent 70%);filter:blur(10px)}
+#asm{position:absolute;left:50%;top:50%;width:0;height:0;margin:0;transform-style:preserve-3d}
+#asm::after{display:none}
+#rig{position:absolute;left:0;top:0;transform-style:preserve-3d}
+.pt{position:absolute;left:0;top:0;transform-style:preserve-3d;pointer-events:none;filter:drop-shadow(0 18px 22px #0003)}
+.pt .fa,.pt .fb{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden}
+.pt .fb{transform:rotateY(180deg)}
+#t-screen .fb{border-radius:14%/6%;overflow:hidden;background:#010102;border:5px solid #5a1a2c;box-sizing:border-box}
+.scr3{position:absolute;inset:0;border-radius:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#010102;color:#fff;font-weight:500;letter-spacing:.3em;font-size:.8rem}
+.scr3::before{content:"";position:absolute;top:2.4%;left:50%;translate:-50%;width:32%;height:3.6%;border-radius:99px;background:#000;box-shadow:0 0 0 1px #ffffff14}
+.scr3 svg,.scr3 b{opacity:0;transition:opacity .8s}
+#t-screen.on .scr3 svg,#t-screen.on .scr3 b{opacity:1}
+#t-screen.on .scr3{background:radial-gradient(circle at 50% 30%,#2a0f1a,#010102 70%)}
+.hint2{color:#6b7280}
+/* a filter flattens 3D, so the screen part takes its shadow on its two faces instead */
+#t-screen{filter:none}
+#t-screen .fa{filter:drop-shadow(0 18px 22px #0003)}
+.scr3{container-type:inline-size}
+.scr3 svg{width:34cqw;height:34cqw}
+.scr3 b{font-size:8.5cqw;letter-spacing:.22em;text-indent:.22em;white-space:nowrap;text-align:center}
+/* better front screen: thin black bezel, camera lens, status bar, glass shine */
+#t-screen .fb{border:3px solid #6e1f33;border-radius:15%/6.5%;box-shadow:inset 0 0 0 4px #000,inset 0 0 22px #000}
+.scr3{border-radius:inherit;background:radial-gradient(ellipse at 50% 28%,#1b0b13,#030203 75%)}
+#t-screen.on .scr3{background:radial-gradient(ellipse at 50% 24%,#4a1626,#12060b 55%,#020102)}
+.scr3::before{top:3%;width:31%;height:3.8%;background:#000 radial-gradient(circle at 82% 50%,#16223f 0 9%,#000 11%)}
+.scr3::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,#ffffff26 0%,transparent 32%,transparent 70%,#ffffff0d 100%);pointer-events:none}
+.scr3 .bar{position:absolute;top:3.2%;left:10%;right:10%;display:flex;justify-content:space-between;font-size:6.2cqw;letter-spacing:0;margin:0;font-weight:600;opacity:0;transition:opacity .8s}
+#t-screen.on .bar{opacity:1}
+.bar i{width:9cqw;height:4cqw;margin-top:.6cqw;border-radius:1.2cqw;border:1px solid #fffa;background:linear-gradient(90deg,#fff 70%,transparent 70%)}
