@@ -172,14 +172,15 @@ document.querySelectorAll("button, .cta").forEach(b => {
 // intro: the parts of the phone float in the air, fly together, the phone turns and its screen lights up
 const smooth = (p, a, b) => { const t = Math.min(1, Math.max(0, (p - a) / (b - a))); return t * t * (3 - 2 * t); };
 // id, native size, assembled size, assembled position, floating position, start, end
+const PW = 228, PH = 456; // wider display, a bit more than a real phone
 const PARTS = [
-  ["t-back", 202, 595, 202, 595, [0, 0, 30], [-160, 0, 270], .00, .46],
-  ["t-frame", 196, 529, 200, 590, [0, 0, 10], [-40, 6, 170], .06, .5],
-  ["t-cams", 81, 117, 122, 176, [-40, -175, 0], [110, -150, 110], .10, .5],
-  ["t-batt", 83, 212, 125, 318, [10, 95, -10], [120, 60, 40], .14, .52],
-  ["t-board", 124, 212, 186, 318, [0, -60, -20], [210, -70, -30], .18, .54],
-  ["t-speaker", 153, 69, 153, 69, [0, 250, -5], [150, 200, 0], .22, .55],
-  ["t-screen", 200, 590, 200, 590, [0, 0, -40], [300, 10, -200], .26, .58]
+  ["t-back", PW, PH, PW, PH, [0, 0, 30], [-165, 0, 270], .00, .46],
+  ["t-frame", PW, PH, PW, PH, [0, 0, 10], [-40, 5, 170], .06, .5],
+  ["t-cams", 81, 117, 100, 145, [-45, -135, 0], [110, -120, 110], .10, .5],
+  ["t-batt", 83, 212, 108, 262, [10, 70, -10], [120, 45, 40], .14, .52],
+  ["t-board", 124, 212, 160, 274, [0, -45, -20], [215, -55, -30], .18, .54],
+  ["t-speaker", 153, 69, 140, 63, [0, 190, -5], [150, 160, 0], .22, .55],
+  ["t-screen", PW, PH, PW, PH, [0, 0, -40], [310, 8, -200], .26, .58]
 ].map(([id, w, h, fw, fh, F, E, s, e]) => [$(id), w, h, fw, fh, F, E, s, e]);
 function zoom() {
   const box = $("intro2").getBoundingClientRect();
@@ -196,7 +197,7 @@ function zoom() {
     const sx = 1 + (fw / w - 1) * t, sy = 1 + (fh / h - 1) * t;
     el.style.transform = `translate3d(${x}px,${y}px,${z}px) rotateZ(${(idx % 2 ? 1 : -1) * 14 * q}deg) rotateX(${12 * q}deg) scale(${sx},${sy})`;
   });
-  const full = Math.max(innerWidth / (200 * k * .94), innerHeight / (590 * k * .94));
+  const full = Math.max(innerWidth / (PW * k * .94), innerHeight / (PH * k * .94));
   $("rig").style.transform = `rotateX(${10 * (1 - turn)}deg) rotateY(${-30 * (1 - turn) + 180 * flip}deg)`;
   $("asm").style.transform = `scale(${(.55 + .45 * turn) * (1 + (full / (.55 + .45 * turn) - 1) * zoomT)})`;
   $("asm").style.opacity = p > .96 ? (1 - p) * 25 : 1;

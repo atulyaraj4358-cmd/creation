@@ -323,3 +323,7 @@ header{min-height:90vh}
 .scr3 .bar{position:absolute;top:3.2%;left:10%;right:10%;display:flex;justify-content:space-between;font-size:6.2cqw;letter-spacing:0;margin:0;font-weight:600;opacity:0;transition:opacity .8s}
 #t-screen.on .bar{opacity:1}
 .bar i{width:9cqw;height:4cqw;margin-top:.6cqw;border-radius:1.2cqw;border:1px solid #fffa;background:linear-gradient(90deg,#fff 70%,transparent 70%)}
+/* real phone proportions: show the top of the back glass and frame, round the corners */
+#t-back,#t-frame{object-fit:cover;object-position:top;border-radius:15% / 7%}
+#t-screen .fa{object-fit:fill}
+#t-screen .fb{border-radius:15% / 7%}
