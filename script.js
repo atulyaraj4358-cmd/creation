@@ -172,7 +172,7 @@ document.querySelectorAll("button, .cta").forEach(b => {
 // intro: the parts of the phone float in the air, fly together, the phone turns and its screen lights up
 const smooth = (p, a, b) => { const t = Math.min(1, Math.max(0, (p - a) / (b - a))); return t * t * (3 - 2 * t); };
 // id, native size, assembled size, assembled position, floating position, start, end
-const PW = 228, PH = 456; // wider display, a bit more than a real phone
+const PW = 240, PH = 560; // wide display, back glass shown in full
 const PARTS = [
   ["t-back", PW, PH, PW, PH, [0, 0, 30], [-165, 0, 270], .00, .46],
   ["t-frame", PW, PH, PW, PH, [0, 0, 10], [-40, 5, 170], .06, .5],
@@ -200,9 +200,12 @@ function zoom() {
   const full = Math.max(innerWidth / (PW * k * .94), innerHeight / (PH * k * .94));
   $("rig").style.transform = `rotateX(${10 * (1 - turn)}deg) rotateY(${-30 * (1 - turn) + 180 * flip}deg)`;
   $("asm").style.transform = `scale(${(.55 + .45 * turn) * (1 + (full / (.55 + .45 * turn) - 1) * zoomT)})`;
-  $("asm").style.opacity = p > .96 ? (1 - p) * 25 : 1;
+  $("asm").style.opacity = 1;
   $("t-screen").classList.toggle("on", p > .78);
-  $("clk").textContent = new Date().toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", hour12: false });
+  const now = new Date();
+  $("ck").textContent = now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: false }).replace(/^0/, "");
+  $("dt").textContent = now.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  $("t-screen").classList.toggle("lock", p > .9);
   document.querySelector(".hint2").style.opacity = 1 - p * 6;
 }
 addEventListener("scroll", zoom, { passive: true });
