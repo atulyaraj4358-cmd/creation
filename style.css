@@ -351,3 +351,16 @@ header{min-height:90vh}
 .scr3 .lockui .note b{letter-spacing:0;font-weight:600}
 /* back glass and frame: show the whole picture, nothing cut off */
 #t-back,#t-frame{object-fit:fill;object-position:center}
+/* the case: a solid body that closes the phone on every side */
+#t-case{filter:none;transform-style:preserve-3d}
+#t-case .cs{position:absolute;inset:0;border-radius:15% / 7%;border:solid var(--c);box-sizing:border-box}
+/* magnetic charger: silver ring, white face, white braided cable (own design, no logo) */
+#t-mag{transform-style:flat;pointer-events:none;filter:drop-shadow(0 10px 16px #0005)}
+#t-mag .mr{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,#f4f5f7,#aab0b9,#fafbfc,#8f959f,#eceef1,#b4bac3,#f4f5f7);box-shadow:inset 0 0 0 1px #0002}
+#t-mag .mf{position:absolute;inset:7.5%;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff,#eceef1 62%,#d4d8de);box-shadow:inset 0 0 0 1px #0000001a,0 1px 4px #0004}
+#t-mag .mc{position:absolute;left:50%;top:90%;width:16%;aspect-ratio:60/1000;height:auto;translate:-50%;overflow:visible}
+#t-mag.snap{animation:magsnap .45s ease-out}
+@keyframes magsnap{0%{scale:1.06}40%{scale:.96}100%{scale:1}}
+/* flat side walls so the edge looks like solid metal, not a thin line */
+#t-case .cw{position:absolute;background:linear-gradient(90deg,#5a1a2c,#b04460 40%,#7a2236 70%,#4a1424);backface-visibility:visible}
+#t-case .cw.t,#t-case .cw.b{background:linear-gradient(180deg,#5a1a2c,#b04460 45%,#4a1424)}

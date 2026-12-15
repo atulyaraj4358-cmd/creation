@@ -174,19 +174,28 @@ const smooth = (p, a, b) => { const t = Math.min(1, Math.max(0, (p - a) / (b - a
 // id, native size, assembled size, assembled position, floating position, start, end
 const PW = 240, PH = 560; // wide display, back glass shown in full
 const PARTS = [
-  ["t-back", PW, PH, PW, PH, [0, 0, 30], [-165, 0, 270], .00, .46],
-  ["t-frame", PW, PH, PW, PH, [0, 0, 10], [-40, 5, 170], .06, .5],
-  ["t-cams", 81, 117, 100, 145, [-45, -135, 0], [110, -120, 110], .10, .5],
-  ["t-batt", 83, 212, 108, 262, [10, 70, -10], [120, 45, 40], .14, .52],
-  ["t-board", 124, 212, 160, 274, [0, -45, -20], [215, -55, -30], .18, .54],
-  ["t-speaker", 153, 69, 140, 63, [0, 190, -5], [150, 160, 0], .22, .55],
-  ["t-screen", PW, PH, PW, PH, [0, 0, -40], [310, 8, -200], .26, .58]
+  ["t-back", PW, PH, PW, PH, [0, 0, 13], [-165, 0, 270], .00, .46],
+  ["t-frame", PW, PH, PW, PH, [0, 0, 3], [-40, 5, 170], .06, .5],
+  ["t-cams", 81, 117, 100, 145, [-45, -135, 9], [110, -120, 110], .10, .5],
+  ["t-batt", 83, 212, 108, 262, [10, 70, -4], [120, 45, 40], .14, .52],
+  ["t-board", 124, 212, 160, 274, [0, -45, -2], [215, -55, -30], .18, .54],
+  ["t-speaker", 153, 69, 140, 63, [0, 190, -7], [150, 160, 0], .22, .55],
+  ["t-screen", PW, PH, PW, PH, [0, 0, -13], [310, 8, -200], .26, .58]
 ].map(([id, w, h, fw, fh, F, E, s, e]) => [$(id), w, h, fw, fh, F, E, s, e]);
+const WALLS = ["l", "r", "t", "b"].map(n => { const w = document.createElement("i"); w.className = "cw " + n; $("t-case").append(w); return w; });
+const SLICES = 15;
+for (let i = 0; i < SLICES; i++) {
+  const s = document.createElement("i");
+  s.className = "cs";
+  const m = 1 - Math.abs(i - (SLICES - 1) / 2) / ((SLICES - 1) / 2); // bright in the middle, dark at the edges
+  s.style.setProperty("--c", `hsl(345 ${38 + 20 * m}% ${22 + 26 * m}%)`);
+  $("t-case").append(s);
+}
 function zoom() {
   const box = $("intro2").getBoundingClientRect();
   const p = Math.min(1, Math.max(0, -box.top / (box.height - innerHeight)));
   const k = Math.min(innerWidth / 390, innerHeight / 844) * .72;
-  const turn = smooth(p, 0, .56), flip = smooth(p, .6, .76), zoomT = smooth(p, .78, 1);
+  const turn = smooth(p, 0, .56), flip = smooth(p, .72, .84), zoomT = smooth(p, .86, 1);
   PARTS.forEach(([el, w, h, fw, fh, F, E, s, e], idx) => {
     const t = smooth(p, s, e), q = 1 - t;
     el.style.width = w * k + "px";
@@ -197,15 +206,47 @@ function zoom() {
     const sx = 1 + (fw / w - 1) * t, sy = 1 + (fh / h - 1) * t;
     el.style.transform = `translate3d(${x}px,${y}px,${z}px) rotateZ(${(idx % 2 ? 1 : -1) * 14 * q}deg) rotateX(${12 * q}deg) scale(${sx},${sy})`;
   });
+  // magnetic charger: flies in from below, clicks onto the back glass
+  const D = 150, mg = $("t-mag"), arrive = smooth(p, .57, .67), q = 1 - arrive;
+  mg.style.width = D * k + "px";
+  mg.style.height = D * k + "px";
+  mg.style.marginLeft = -D * k / 2 + "px";
+  mg.style.marginTop = -D * k / 2 + "px";
+  mg.style.transform = `translate3d(0,${(-8 + 520 * q) * k}px,${(17 + 220 * q) * k}px) rotateX(${55 * q}deg)`;
+  mg.style.opacity = smooth(p, .55, .59) * (1 - smooth(p, .725, .755));
+  mg.classList.toggle("snap", p > .67);
+  if (p > .67 && !mg.dataset.buzz) { mg.dataset.buzz = 1; navigator.vibrate?.(30); }
+  if (p < .6) delete mg.dataset.buzz;
+  const cs = $("t-case");
+  cs.style.width = PW * k + "px";
+  cs.style.height = PH * k + "px";
+  cs.style.marginLeft = -PW * k / 2 + "px";
+  cs.style.marginTop = -PH * k / 2 + "px";
+  cs.style.opacity = smooth(p, .46, .52);
+  const T = 27 * k, hw = PW * k / 2, hh2 = PH * k / 2;
+  WALLS.forEach((w, i) => {
+    const side = i < 2;
+    w.style.width = side ? T + "px" : PW * k * .76 + "px";
+    w.style.height = side ? PH * k * .94 + "px" : T + "px";
+    w.style.left = "50%";
+    w.style.top = "50%";
+    w.style.marginLeft = -(side ? T : PW * k * .76) / 2 + "px";
+    w.style.marginTop = -(side ? PH * k * .94 : T) / 2 + "px";
+    w.style.transform = i === 0 ? `translateX(${-hw}px) rotateY(90deg)` : i === 1 ? `translateX(${hw}px) rotateY(90deg)` : i === 2 ? `translateY(${-hh2}px) rotateX(90deg)` : `translateY(${hh2}px) rotateX(90deg)`;
+  });
+  [...cs.children].filter(s => s.classList.contains("cs")).forEach((s, i) => {
+    s.style.transform = `translateZ(${(i - (SLICES - 1) / 2) * 1.8 * k}px)`;
+    s.style.borderWidth = 9 * k + "px";
+  });
   const full = Math.max(innerWidth / (PW * k * .94), innerHeight / (PH * k * .94));
   $("rig").style.transform = `rotateX(${10 * (1 - turn)}deg) rotateY(${-30 * (1 - turn) + 180 * flip}deg)`;
   $("asm").style.transform = `scale(${(.55 + .45 * turn) * (1 + (full / (.55 + .45 * turn) - 1) * zoomT)})`;
   $("asm").style.opacity = 1;
-  $("t-screen").classList.toggle("on", p > .78);
+  $("t-screen").classList.toggle("on", p > .86);
   const now = new Date();
   $("ck").textContent = now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: false }).replace(/^0/, "");
   $("dt").textContent = now.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
-  $("t-screen").classList.toggle("lock", p > .9);
+  $("t-screen").classList.toggle("lock", p > .94);
   document.querySelector(".hint2").style.opacity = 1 - p * 6;
 }
 addEventListener("scroll", zoom, { passive: true });
