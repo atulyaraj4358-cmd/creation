@@ -169,89 +169,148 @@ document.querySelectorAll("button, .cta").forEach(b => {
   b.addEventListener("pointerdown", () => b.animate([{ scale: 1 }, { scale: .94 }, { scale: 1 }], { duration: 260, easing: "ease-out" }));
 });
 
-// intro: the parts of the phone float in the air, fly together, the phone turns and its screen lights up
+// intro: parts float, fly together into one body, a magnetic charger clicks on, the phone turns, we zoom into its screen
 const smooth = (p, a, b) => { const t = Math.min(1, Math.max(0, (p - a) / (b - a))); return t * t * (3 - 2 * t); };
+const PW = 240, PH = 560, TH = 28; // phone width, height and thickness in design units
 // id, native size, assembled size, assembled position, floating position, start, end
-const PW = 240, PH = 560; // wide display, back glass shown in full
 const PARTS = [
-  ["t-back", PW, PH, PW, PH, [0, 0, 13], [-165, 0, 270], .00, .46],
-  ["t-frame", PW, PH, PW, PH, [0, 0, 3], [-40, 5, 170], .06, .5],
-  ["t-cams", 81, 117, 100, 145, [-45, -135, 9], [110, -120, 110], .10, .5],
-  ["t-batt", 83, 212, 108, 262, [10, 70, -4], [120, 45, 40], .14, .52],
-  ["t-board", 124, 212, 160, 274, [0, -45, -2], [215, -55, -30], .18, .54],
-  ["t-speaker", 153, 69, 140, 63, [0, 190, -7], [150, 160, 0], .22, .55],
-  ["t-screen", PW, PH, PW, PH, [0, 0, -13], [310, 8, -200], .26, .58]
+  ["t-back", PW, PH, PW, PH, [0, 0, TH / 2], [-165, 0, 270], .00, .46],
+  ["t-frame", PW, PH, PW, PH, [0, 0, 9], [-40, 5, 170], .06, .5],
+  ["t-cams", 81, 117, 100, 145, [-45, -135, 5], [110, -120, 110], .10, .5],
+  ["t-batt", 83, 212, 108, 262, [10, 70, 1], [120, 45, 40], .14, .52],
+  ["t-board", 124, 212, 160, 274, [0, -45, -3], [215, -55, -30], .18, .54],
+  ["t-speaker", 153, 69, 140, 63, [0, 190, -7], [150, 160, -70], .22, .55],
+  ["t-screen", PW, PH, PW, PH, [0, 0, -TH / 2], [310, 8, -200], .26, .58]
 ].map(([id, w, h, fw, fh, F, E, s, e]) => [$(id), w, h, fw, fh, F, E, s, e]);
-const WALLS = ["l", "r", "t", "b"].map(n => { const w = document.createElement("i"); w.className = "cw " + n; $("t-case").append(w); return w; });
-const SLICES = 15;
+
+// the body: many thin filled rounded plates, so it looks like solid metal from every side
+const caseEl = $("t-case"), SLICES = 29, slices = [];
 for (let i = 0; i < SLICES; i++) {
   const s = document.createElement("i");
   s.className = "cs";
-  const m = 1 - Math.abs(i - (SLICES - 1) / 2) / ((SLICES - 1) / 2); // bright in the middle, dark at the edges
-  s.style.setProperty("--c", `hsl(345 ${38 + 20 * m}% ${22 + 26 * m}%)`);
-  $("t-case").append(s);
+  const m = 1 - Math.abs(i - (SLICES - 1) / 2) / ((SLICES - 1) / 2);
+  s.style.background = `hsl(345 ${40 + 22 * m}% ${18 + 30 * m}%)`;
+  caseEl.append(s);
+  slices.push(s);
 }
+const WALLS = ["l", "r", "t", "b"].map(n => { const w = document.createElement("i"); w.className = "cw " + n; caseEl.append(w); return w; });
+const BUTTONS = [["l", -178, 24], ["l", -128, 44], ["l", -70, 44], ["r", -110, 70]].map(([side, y, h]) => {
+  const b = document.createElement("i");
+  b.className = "sbtn";
+  caseEl.append(b);
+  return [b, side === "l" ? -1 : 1, y, h];
+});
+const mag = $("t-mag"), MD = 150;
+for (let i = 0; i < 4; i++) { const d = document.createElement("i"); d.className = "md"; d.style.setProperty("--i", i); mag.prepend(d); }
+const discs = [...mag.querySelectorAll(".md")];
+
+let K = 1;
+function layout() {
+  K = Math.min(innerWidth / 390, innerHeight / 844) * .72;
+  const size = (el, w, h) => {
+    el.style.width = w * K + "px";
+    el.style.height = h * K + "px";
+    el.style.marginLeft = -w * K / 2 + "px";
+    el.style.marginTop = -h * K / 2 + "px";
+  };
+  PARTS.forEach(([el, w, h]) => size(el, w, h));
+  size(caseEl, PW, PH);
+  slices.forEach((s, i) => { s.style.transform = `translateZ(${(i - (SLICES - 1) / 2) * (TH - 2) / (SLICES - 1) * K}px)`; });
+  const T = (TH - 2) * K;
+  WALLS.forEach((w, i) => {
+    const side = i < 2, ww = side ? T : PW * K * .8, wh = side ? PH * K * .9 : T;
+    w.style.width = ww + "px";
+    w.style.height = wh + "px";
+    w.style.left = "50%";
+    w.style.top = "50%";
+    w.style.marginLeft = -ww / 2 + "px";
+    w.style.marginTop = -wh / 2 + "px";
+    w.style.transform = i === 0 ? `translateX(${-PW * K / 2}px) rotateY(90deg)` : i === 1 ? `translateX(${PW * K / 2}px) rotateY(90deg)` : i === 2 ? `translateY(${-PH * K / 2}px) rotateX(90deg)` : `translateY(${PH * K / 2}px) rotateX(90deg)`;
+  });
+  BUTTONS.forEach(([b, dir, y, h]) => {
+    b.style.width = 7 * K + "px";
+    b.style.height = h * K + "px";
+    b.style.left = "50%";
+    b.style.top = "50%";
+    b.style.marginLeft = -3.5 * K + "px";
+    b.style.marginTop = (y - h / 2 + PH / 2) * K - PH * K / 2 + "px";
+    b.style.transform = `translateX(${dir * (PW / 2 + 1.2) * K}px) rotateY(90deg)`;
+  });
+  size(mag, MD, MD);
+  discs.forEach((d, i) => { d.style.transform = `translateZ(${i * 1.1 * K}px)`; });
+  mag.querySelector(".mr").style.transform = `translateZ(${4.6 * K}px)`;
+  mag.querySelector(".mf").style.transform = `translateZ(${4.7 * K}px)`;
+  zoom();
+}
+
+// the turn from back to front is played from pictures, so it looks identical on every phone
+const FLIP_N = 49, FLIP_A = .72, FLIP_B = .84, FLIP_K0 = .72, FLIP_W = 390, FLIP_H = 804, FLIP_TOP = 40;
+const useFlip = !location.search.includes("noflip");
+const flipPics = [], fc = $("flipc"), fx = fc.getContext("2d");
+let flipReady = false, flipLoaded = 0, flipShown = -1;
+if (useFlip) {
+  for (let i = 0; i < FLIP_N; i++) {
+    const im = new Image();
+    im.onload = () => { if (++flipLoaded === FLIP_N) { flipReady = true; zoom(); } };
+    im.src = `flip/f${String(i).padStart(3, "0")}.webp`;
+    flipPics.push(im);
+  }
+}
+function drawFlip(p) {
+  const i = Math.min(FLIP_N - 1, Math.max(0, Math.round((p - FLIP_A) / (FLIP_B - FLIP_A) * (FLIP_N - 1))));
+  const s = K / FLIP_K0;
+  const w = Math.round(FLIP_W * s), h = Math.round(FLIP_H * s);
+  if (i === flipShown && fc.width === w) return;
+  flipShown = i;
+  fc.width = w;
+  fc.height = h;
+  fx.drawImage(flipPics[i], 0, 0, w, h);
+  const stage = fc.parentNode.getBoundingClientRect();
+  fc.style.left = stage.width / 2 - w / 2 + "px";
+  fc.style.top = stage.height / 2 - (innerHeight / 2 - FLIP_TOP) * s - 0 + "px";
+}
+let lastMin = "";
 function zoom() {
   const box = $("intro2").getBoundingClientRect();
   const p = Math.min(1, Math.max(0, -box.top / (box.height - innerHeight)));
-  const k = Math.min(innerWidth / 390, innerHeight / 844) * .72;
   const turn = smooth(p, 0, .56), flip = smooth(p, .72, .84), zoomT = smooth(p, .86, 1);
+  const qz = 1 - smooth(p, .08, .54); // depth closes for every part together, so they never swap places
   PARTS.forEach(([el, w, h, fw, fh, F, E, s, e], idx) => {
     const t = smooth(p, s, e), q = 1 - t;
-    el.style.width = w * k + "px";
-    el.style.height = h * k + "px";
-    el.style.marginLeft = -w * k / 2 + "px";
-    el.style.marginTop = -h * k / 2 + "px";
-    const x = (F[0] + (E[0] - F[0]) * q) * k, y = (F[1] + (E[1] - F[1]) * q) * k, z = (F[2] + (E[2] - F[2]) * q) * k;
+    const x = (F[0] + (E[0] - F[0]) * q) * K, y = (F[1] + (E[1] - F[1]) * q) * K, z = (F[2] + (E[2] - F[2]) * qz) * K;
     const sx = 1 + (fw / w - 1) * t, sy = 1 + (fh / h - 1) * t;
-    el.style.transform = `translate3d(${x}px,${y}px,${z}px) rotateZ(${(idx % 2 ? 1 : -1) * 14 * q}deg) rotateX(${12 * q}deg) scale(${sx},${sy})`;
+    el.style.transform = `translate3d(${x}px,${y}px,${z}px) rotateX(${12 * (1 - turn)}deg) rotateZ(${(idx % 2 ? 1 : -1) * 14 * q}deg) scale(${sx},${sy})`;
   });
-  // magnetic charger: flies in from below, clicks onto the back glass
-  const D = 150, mg = $("t-mag"), arrive = smooth(p, .57, .67), q = 1 - arrive;
-  mg.style.width = D * k + "px";
-  mg.style.height = D * k + "px";
-  mg.style.marginLeft = -D * k / 2 + "px";
-  mg.style.marginTop = -D * k / 2 + "px";
-  mg.style.transform = `translate3d(0,${(-8 + 520 * q) * k}px,${(17 + 220 * q) * k}px) rotateX(${55 * q}deg)`;
-  mg.style.opacity = smooth(p, .55, .59) * (1 - smooth(p, .725, .755));
-  mg.classList.toggle("snap", p > .67);
-  if (p > .67 && !mg.dataset.buzz) { mg.dataset.buzz = 1; navigator.vibrate?.(30); }
-  if (p < .6) delete mg.dataset.buzz;
-  const cs = $("t-case");
-  cs.style.width = PW * k + "px";
-  cs.style.height = PH * k + "px";
-  cs.style.marginLeft = -PW * k / 2 + "px";
-  cs.style.marginTop = -PH * k / 2 + "px";
-  cs.style.opacity = smooth(p, .46, .52);
-  const T = 27 * k, hw = PW * k / 2, hh2 = PH * k / 2;
-  WALLS.forEach((w, i) => {
-    const side = i < 2;
-    w.style.width = side ? T + "px" : PW * k * .76 + "px";
-    w.style.height = side ? PH * k * .94 + "px" : T + "px";
-    w.style.left = "50%";
-    w.style.top = "50%";
-    w.style.marginLeft = -(side ? T : PW * k * .76) / 2 + "px";
-    w.style.marginTop = -(side ? PH * k * .94 : T) / 2 + "px";
-    w.style.transform = i === 0 ? `translateX(${-hw}px) rotateY(90deg)` : i === 1 ? `translateX(${hw}px) rotateY(90deg)` : i === 2 ? `translateY(${-hh2}px) rotateX(90deg)` : `translateY(${hh2}px) rotateX(90deg)`;
-  });
-  [...cs.children].filter(s => s.classList.contains("cs")).forEach((s, i) => {
-    s.style.transform = `translateZ(${(i - (SLICES - 1) / 2) * 1.8 * k}px)`;
-    s.style.borderWidth = 9 * k + "px";
-  });
-  const full = Math.max(innerWidth / (PW * k * .94), innerHeight / (PH * k * .94));
+  caseEl.style.visibility = p > .47 ? "visible" : "hidden";
+  // magnetic charger: flies in from below, clicks onto the back glass and stays there
+  const arrive = smooth(p, .57, .67), a = 1 - arrive;
+  mag.style.transform = `translate3d(0,${(-8 + 520 * a) * K}px,${(TH / 2 + 220 * a) * K}px) rotateX(${55 * a}deg)`;
+  mag.style.visibility = p > .565 ? "visible" : "hidden";
+  mag.classList.toggle("snap", p > .67);
+  if (p > .67 && !mag.dataset.buzz) { mag.dataset.buzz = 1; navigator.vibrate?.(30); }
+  if (p < .6) delete mag.dataset.buzz;
+  const full = Math.max(innerWidth / (PW * K * .94), innerHeight / (PH * K * .94));
+  const base = .55 + .45 * turn;
   $("rig").style.transform = `rotateX(${10 * (1 - turn)}deg) rotateY(${-30 * (1 - turn) + 180 * flip}deg)`;
-  $("asm").style.transform = `scale(${(.55 + .45 * turn) * (1 + (full / (.55 + .45 * turn) - 1) * zoomT)})`;
-  $("asm").style.opacity = 1;
-  $("t-screen").classList.toggle("on", p > .86);
-  const now = new Date();
-  $("ck").textContent = now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: false }).replace(/^0/, "");
-  $("dt").textContent = now.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
-  $("t-screen").classList.toggle("lock", p > .94);
+  $("asm").style.transform = `scale(${base * (1 + (full / base - 1) * zoomT)})`;
+  const flipping = useFlip && flipReady && p >= FLIP_A && p <= FLIP_B;
+  fc.style.visibility = flipping ? "visible" : "hidden";
+  $("asm").style.visibility = flipping ? "hidden" : "visible";
+  if (flipping) drawFlip(p); else flipShown = -1;
+  const scr = $("t-screen");
+  scr.classList.toggle("on", p > .86);
+  scr.classList.toggle("lock", p > .94);
+  const now = new Date(), min = now.getHours() + ":" + now.getMinutes();
+  if (min !== lastMin) {
+    lastMin = min;
+    $("ck").textContent = now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: false }).replace(/^0/, "");
+    $("dt").textContent = now.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  }
   document.querySelector(".hint2").style.opacity = 1 - p * 6;
 }
 addEventListener("scroll", zoom, { passive: true });
-addEventListener("resize", zoom);
-zoom();
+addEventListener("resize", layout);
+layout();
 
 // scene: the whole film as still pictures, played and blended by the scroll (no video element)
 const FRAMES = 258, FPS = 10, pics = [];
