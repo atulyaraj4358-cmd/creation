@@ -267,7 +267,7 @@ function drawFlip(p) {
   fx.drawImage(flipPics[i], 0, 0, w, h);
   const stage = fc.parentNode.getBoundingClientRect();
   fc.style.left = stage.width / 2 - w / 2 + "px";
-  fc.style.top = stage.height / 2 - (innerHeight / 2 - FLIP_TOP) * s - 0 + "px";
+  fc.style.top = stage.height / 2 - (422 - FLIP_TOP) * s + "px"; // the pictures were taken with the phone 422px from the top
 }
 let lastMin = "";
 let stageH = 0;
@@ -276,15 +276,16 @@ function zoom() {
   if (stageH !== innerHeight) { stageH = innerHeight; $("intro2").firstElementChild.style.height = innerHeight + "px"; }
   const box = $("intro2").getBoundingClientRect();
   const p = Math.min(1, Math.max(0, -box.top / (box.height - innerHeight)));
-  const turn = smooth(p, 0, .56), flip = smooth(p, .72, .84), zoomT = smooth(p, .86, 1);
-  const qz = 1 - smooth(p, .08, .54); // depth closes for every part together, so they never swap places
+  const pp = Math.min(1, p / .86); // the parts finish joining earlier, so no loose piece is left beside the phone
+  const turn = smooth(pp, 0, .56), flip = smooth(p, .72, .84), zoomT = smooth(p, .86, 1);
+  const qz = 1 - smooth(pp, .08, .54); // depth closes for every part together, so they never swap places
   PARTS.forEach(([el, w, h, fw, fh, F, E, s, e], idx) => {
-    const t = smooth(p, s, e), q = 1 - t;
+    const t = smooth(pp, s, e), q = 1 - t;
     const x = (F[0] + (E[0] - F[0]) * q) * K, y = (F[1] + (E[1] - F[1]) * q) * K, z = (F[2] + (E[2] - F[2]) * qz) * K;
     const sx = 1 + (fw / w - 1) * t, sy = 1 + (fh / h - 1) * t;
     el.style.transform = `translate3d(${x}px,${y}px,${z}px) rotateX(${12 * (1 - turn)}deg) rotateZ(${(idx % 2 ? 1 : -1) * 14 * q}deg) scale(${sx},${sy})`;
   });
-  caseEl.style.visibility = p > .47 ? "visible" : "hidden";
+  caseEl.style.visibility = p > .5 ? "visible" : "hidden";
   // magnetic charger: flies in from below, clicks onto the back glass and stays there
   const arrive = smooth(p, .57, .67), a = 1 - arrive;
   mag.style.transform = `translate3d(0,${(-8 + 520 * a) * K}px,${(TH / 2 + 220 * a) * K}px) rotateX(${55 * a}deg)`;
@@ -358,7 +359,8 @@ function sceneFrame() {
     const a = pick(i), b = ready(i + 1) ? pics[i + 1] : null;
     if (a) { cover(a, 1); if (b && frac > .02) cover(b, frac); cx.globalAlpha = 1; }
   }
-  cv.style.opacity = Math.min(1, p * 20);
+  cv.style.opacity = Math.min(1, p * 40);
+  $("scene").firstElementChild.style.background = `rgba(7,8,10,${Math.min(1, p * 40)})`;
   $("sceneEnd").style.opacity = Math.max(0, (p - .93) * 14);
   $("sceneEnd").style.pointerEvents = p > .96 ? "auto" : "none";
 }

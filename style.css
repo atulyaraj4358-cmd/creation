@@ -389,3 +389,7 @@ header{min-height:90vh}
 #t-back .fl2{position:absolute;right:4cqw;top:5cqw;width:5cqw;height:5cqw;border-radius:50%;background:radial-gradient(#fff,#ffe2a0)}
 #t-back .sn{position:absolute;right:4.5cqw;top:30cqw;width:4.6cqw;height:4.6cqw;border-radius:50%;background:#050508;box-shadow:0 0 0 .5cqw #ffffff22}
 #t-back .word{position:absolute;left:0;right:0;top:50%;text-align:center;font-size:10cqw;font-weight:500;letter-spacing:.14em;text-indent:.14em;background:linear-gradient(90deg,#c9a066,#f0d9a6 50%,#c9a066);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .3cqw .4cqw #0006)}
+/* the film starts on top of the zoomed screen, so the screen never scrolls away: it just becomes the film */
+#scene{margin-top:-100vh;position:relative;z-index:2}
+#scene .stage{background:transparent}
+#scene{background:transparent}
