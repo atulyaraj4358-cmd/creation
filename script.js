@@ -349,6 +349,8 @@ function cover(im, alpha) {
 function sceneFrame() {
   queued = false;
   const box = $("scene").getBoundingClientRect();
+  // the film layer overlaps the end of the intro, so keep it hidden until it is really its turn
+  $("scene").firstElementChild.style.visibility = box.top > 1 ? "hidden" : "visible";
   if (box.bottom < -50 || box.top > innerHeight + 50) return;
   const p = Math.min(1, Math.max(0, -box.top / (box.height - innerHeight)));
   const f = Math.min(FRAMES - 1.001, filmTime(p) * FPS), i = Math.floor(f), frac = f - i;
